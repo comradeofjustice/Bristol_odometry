@@ -1,0 +1,14 @@
+file,direction,role,physical_change_deg,notes
+gyro_clockwise_t1.csv,clockwise,excluded,,auto-run right after flashing; download empty
+gyro_clockwise_t2.csv,clockwise,turn,-85,measured turn - (-90) = +5 deg
+gyro_clockwise_t3.csv,clockwise,turn,-87,measured turn - (-90) = +3 deg
+gyro_clockwise_t4.csv,clockwise,turn,-86,measured turn - (-90) = +4 deg
+gyro_clockwise_t5.csv,clockwise,turn,-93,measured turn - (-90) = -3 deg
+gyro_clockwise_t6.csv,clockwise,turn,-92,measured turn - (-90) = -2 deg
+gyro_anticlockwise_t1.csv,anticlockwise,excluded,,robot moved during still window (auto-run after flashing); file not kept
+gyro_anticlockwise_t2.csv,anticlockwise,excluded,,touched 2-3 s into still window; file not kept
+gyro_anticlockwise_t3.csv,anticlockwise,turn,91,measured turn - 90 = +1 deg
+gyro_anticlockwise_t4.csv,anticlockwise,turn,92,measured turn - 90 = +2 deg
+gyro_anticlockwise_t5.csv,anticlockwise,turn,92,measured turn - 90 = +2 deg
+gyro_anticlockwise_t6.csv,anticlockwise,turn,89,measured turn - 90 = -1 deg
+gyro_anticlockwise_t7.csv,anticlockwise,turn,92,measured turn - 90 = +2 deg

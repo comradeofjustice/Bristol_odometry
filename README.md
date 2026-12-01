@@ -20,6 +20,7 @@ All lengths in millimetres, angles in degrees, anticlockwise positive.
 | [03](03_wheel_separation/) | **Wheel separation** (Odometry Ex 3) | What effective wheel separation makes odometry heading match the protractor? | **B = 83.48 ± 0.46 mm** (default 90); held-back ±270° heading error 16.6° → 4.5° |
 | [04](04_square_benchmark/) | **Rectangle benchmark** (Odometry Ex 4) | With r and B frozen, how far is the robot really from where odometry thinks after a 321 × 217 mm loop? | Residual **31 mm** (CCW) and **41 mm** (CW), one trial each |
 | [05](05_path_reproduction/) | **Path Reproduction** (group project) | Where, when and why do the real robot and its Digital Twin diverge on a path with straights, arcs, rotations, a reversal and speed changes? | Encoder behaviour matched within ≈ 5 counts per segment; divergence is driven by **speed** (battery / surface); re-fitting the motor gains cuts the time-aligned difference from 50 mm to 6 mm |
+| [06](06_gyro_bias/) | **Gyroscope bias** (Exercise 5) | How large is the gyro bias, and how do gyro and encoder headings compare with the measured turn? | Bias −5.26 °/s (stable to 0.01 °/s); after fixed-bias removal gyro and encoder agree within 1–3°, gyro reads 2.2 % less than encoder in both directions |
 
 ## How the projects build on each other
 
