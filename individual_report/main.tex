@@ -8,13 +8,7 @@
 \begin{document}
 \ReportHeader
 
-\noindent\begin{minipage}{\textwidth}
-  \centering
-  \includegraphics[width=\textwidth]{figures/calibration.pdf}
-  \captionof{figure}{Encoder odometry on the printed sheet. (a) Straight runs: odometry distance ($r_0=16.0$\,mm) vs.\ ruler distance; line = least-squares slope through the origin. (b) On-the-spot turns: odometry turn ($B_0=90$\,mm) vs.\ marker reading. (c) Rectangle closure in the start frame with $r$, $B$ frozen; arrow = residual $e$ from odometry end to measured end (first trial per direction).}
-  \label{fig:cal}
-\end{minipage}
-\vspace{2pt}
+
 
 \begin{multicols*}{2}
 \raggedcolumns
@@ -26,17 +20,27 @@ Odometry estimates the pose from encoder counts: $s=2\pi r\,\Delta n/358.3$, $\D
 One robot on paper, encoder closed-loop control (PWM 25--40). \textbf{Ex2}: 5 straight runs ($\pm50$--$187$\,mm); \textbf{Ex3}: turns of $\pm90^\circ$, $\pm180^\circ$ for the fit, $\pm270^\circ$ held back; both fit $\text{odometry}=k\cdot\text{measured}$, so $r=r_0/k$, $B=B_0k$. \textbf{Ex4}: $321\times217$\,mm rectangle in both directions, $r,B$ frozen; residual $e=c-\Delta_\text{odom}$. \textbf{Ex5}: gyro yaw axis ($z$, anticlockwise $+$) at 103.5\,Hz, all samples stored in flash (no cable). Five CW and five CCW $90^\circ$ turns, each with 5\,s still before and 3\,s after. $\hat b$ came from the still window of the first trial and was then kept fixed; heading $\hat\theta_{k+1}=\hat\theta_k+(\omega_k-\hat b)\Delta t_k$ from IMU timestamps. Two CCW trials disturbed while still were excluded. Main uncertainty: hand reading of heading ($\pm2^\circ$) and end point ($\pm2$\,mm).
 
 \section*{Results and interpretation}
-\textbf{Geometry (Fig.~\ref{fig:cal}a,b).} The robot travels 2.2\,\% further ($k=0.978\pm0.008$, $r=16.36\pm0.13$\,mm) and turns 7.8\,\% further ($k=0.928\pm0.005$, $B=83.48\pm0.46$\,mm) than the supplied model reports; on held-back $\pm270^\circ$ the heading error falls from $16.6^\circ$ to $4.5^\circ$. ($r$ averages reverse runs, which overshot more.)
-\textbf{Closed path (Fig.~\ref{fig:cal}c).} With calibrated $r,B$ odometry still believed it closed within 6--19\,mm, while $|e|=31$ (CCW) and 41\,mm (CW), 3--4\,\% of the 1.08\,m path. Mirror-imaged end points suggest a turn-angle error; brief wheel stalls at PWM 25 suggest slip. One closure per direction: a hint, not an estimate.
+\par\addvspace{4pt}\noindent
+\begin{minipage}{\linewidth}
+  \centering
+  \includegraphics[width=\linewidth]{figures/odometry.pdf}
+  \captionof{figure}{Measured odometry errors (paper sheet). (a) Straight runs: odometry distance with $r_0=16.0$\,mm vs.\ ruler distance; line = least-squares slope through the origin. (b) On-the-spot turns: odometry turn with $B_0=90$\,mm vs.\ marker reading. (c) $321\times217$\,mm rectangle, $r,B$ frozen, start frame; arrow = residual $e$ (first trial per direction). (d) $|\text{measured}|-|\text{estimate}|$ for ten $90^\circ$ turns: encoder (open), gyro with fixed $\hat b$ (filled); bars = means.}
+  \label{fig:odo}
+\end{minipage}\par\addvspace{4pt}
+
+\textbf{Geometry (Fig.~\ref{fig:odo}a,b).} The robot travels 2.2\,\% further ($k=0.978\pm0.008$, $r=16.36\pm0.13$\,mm) and turns 7.8\,\% further ($k=0.928\pm0.005$, $B=83.48\pm0.46$\,mm) than the supplied model reports; on held-back $\pm270^\circ$ the heading error falls from $16.6^\circ$ to $4.5^\circ$. Reverse runs overshot more (5--6\,mm) than forward ones (0.5--2\,mm), so $r$ is a direction-averaged value.
+\textbf{Closed path (Fig.~\ref{fig:odo}c).} With calibrated $r,B$ odometry still believed it closed within 6--19\,mm, while $|e|=31$ (CCW) and 41\,mm (CW), 3--4\,\% of the 1.08\,m path. Mirror-imaged end points suggest a turn-angle error; brief wheel stalls at PWM 25 suggest slip. One closure per direction: a hint, not an estimate.
+
+
 
 \ReportPlot{figures/gyro.pdf}{}
-  {Ex5 gyroscope. (a) Heading integrated while still on records not used for $\hat b$. (b) $|\text{measured}|-|\text{estimate}|$ for ten $90^\circ$ turns: encoder (open), gyro with fixed $\hat b$ (filled); bars = means.}
+  {Ex5 gyroscope, records not used to estimate $\hat b$. (a) Raw yaw rate: 5\,s still, $90^\circ$ CCW turn, 3\,s still. (b) Heading integrated over the still window, without and with the fixed $\hat b$ (blue CCW t7, red CW t6).}
   {fig:gyro}
 
-\textbf{Gyroscope (Fig.~\ref{fig:gyro}).} $\hat b=-5.26^\circ$/s (s.d.\ $0.055^\circ$/s; $0.012^\circ$/s between trials). Uncorrected, 5\,s still integrates to $-26^\circ$; with the fixed $\hat b$ the drift is $<0.1^\circ$. Encoder and gyro agree within 1--3$^\circ$, but the marker shows CW turns $2.4\pm3.4^\circ$ \emph{smaller} than the encoder reported, CCW $0.5\pm1.2^\circ$ larger. A wrong $B$ would act equally in both directions, so this points to wheel asymmetry or slip. The gyro reads 2.2\,\% less than the encoder in \emph{both} directions; a leftover bias would change sign with direction, so this is a scale difference. Pooled, encoder $+1.0^\circ$ and gyro $-1.1^\circ$ error, both inside the $\approx3^\circ$ scatter: ten turns cannot rank them.
+\textbf{Gyroscope (Fig.~\ref{fig:odo}d, \ref{fig:gyro}).} $\hat b=-5.26^\circ$/s (s.d.\ $0.055^\circ$/s; $0.012^\circ$/s between trials). Uncorrected, 5\,s still integrates to $-26^\circ$ (Fig.~\ref{fig:gyro}b); with the fixed $\hat b$ the drift is $<0.1^\circ$. Encoder and gyro agree within 1--3$^\circ$, but the marker shows CW turns $2.4\pm3.4^\circ$ \emph{smaller} than the encoder reported, CCW $0.5\pm1.2^\circ$ larger. A wrong $B$ would act equally in both directions, so this points to wheel asymmetry or slip; three CW runs also stalled mid-turn at minimum PWM. The gyro reads 2.2\,\% less than the encoder in \emph{both} directions; a leftover bias would change sign with direction, so this is a scale difference. Pooled, encoder $+1.0^\circ$ and gyro $-1.1^\circ$ error, both inside the $\approx3^\circ$ scatter: ten turns cannot rank them.
 
 \section*{Implications for the digital twin}
-(i) Use $r=16.36$\,mm, $B=83.48$\,mm: on our path this cut the progress-aligned heading difference from $4.9^\circ$ to $1.9^\circ$. (ii) Do not treat odometry as exact: give the simulated robot a per-turn error $\delta\theta\sim\mathcal N(\mu,3^\circ)$, $\mu_\text{CW}=-2.4^\circ$, $\mu_\text{CCW}=+0.5^\circ$, so the twin predicts tens of mm of closure error per metre (Ex4), not zero. (iii) Model the gyro as $\omega_\text{m}=s\,\omega+b+n$ with $b=-5.26^\circ$/s, $s\approx0.98$, $\sigma_n=0.055^\circ$/s and $b$ re-measured at each start (else $\approx5^\circ$/s drift). Valid for this robot, paper, $90^\circ$ turns at PWM 35. \textbf{Check:} frozen parameters, new $\pm180^\circ$ turns, 5 rectangles per direction; reconsider if the mean turn residual exceeds $2^\circ$ or closures leave the twin's 95\,\% region.
+(i) Use $r=16.36$\,mm, $B=83.48$\,mm: on our path this cut the progress-aligned heading difference from $4.9^\circ$ to $1.9^\circ$. (ii) Do not treat odometry as exact: give the simulated robot a per-turn error $\delta\theta\sim\mathcal N(\mu,3^\circ)$, $\mu_\text{CW}=-2.4^\circ$, $\mu_\text{CCW}=+0.5^\circ$, so the twin predicts tens of mm of closure error per metre (Ex4), not zero. (iii) Model the gyro as $\omega_\text{m}=s\,\omega+b+n$ with $b=-5.26^\circ$/s, $s\approx0.98$, $\sigma_n=0.055^\circ$/s and $b$ re-measured at each start; ignoring $b$ makes a simulated gyro heading drift by $\approx5^\circ$ per second. Valid for this robot, paper, $90^\circ$ turns at PWM 35. \textbf{Check:} frozen parameters, new $\pm180^\circ$ turns, 5 rectangles per direction; reconsider if the mean turn residual exceeds $2^\circ$ or closures leave the twin's 95\,\% region.
 
 \EvidenceNote{Code and raw data: \url{https://github.com/comradeofjustice/Bristol_odometry}, folders \texttt{02}--\texttt{06} (twin: \texttt{05}).}
 
