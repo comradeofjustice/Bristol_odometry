@@ -58,6 +58,7 @@ cancels) show as the centres of the CW and CCW groups; random errors (slip, plac
 | `System_error/` | Sketch (rectangle, `LOOP_DIRECTION`, record sent after the run) and its `wifi_logger.py` (`sq_<dir>_t<trial>`) |
 | `data/ccw_trial1.csv`, `data/cw_trial1.csv` | Raw logs (`run,time_ms,segment,left_pwm,right_pwm,left_counts,right_counts,x_mm,y_mm,theta_rad`, 20 ms rows) |
 | `data/odometry_exercise04_square_trials.csv` | Both runs in the course notebook's format |
+| `simulation/` | **Monte Carlo simulation** of 5 CW + 5 CCW trials (labelled simulated, seed fixed; not measurements) |
 | `measurements_sheet_frame.csv` | Measured end displacement on the sheet, geometry, notes per trial |
 | `analysis/odometry_exercise04_square_benchmark_CSY.ipynb` | Course notebook with only the data cells changed — [open in Colab](https://colab.research.google.com/github/comradeofjustice/Bristol_odometry/blob/main/04_square_benchmark/analysis/odometry_exercise04_square_benchmark_CSY.ipynb) |
 | `analysis/*.png` | Figures above and the course notebook's closure plot |
