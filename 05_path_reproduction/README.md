@@ -72,9 +72,7 @@ All models apply the robot's integer PWM (`Robot.cpp` sends `(int16_t)pwm`), whi
 
 ![Frames of the real run, every 3.4 s](media/path_run_frames.jpg)
 
-Run `path_t6` (wooden floor, fresh batteries) completed all 10 segments in 25.4 s. Two earlier attempts
-(`data/real/failed_runs/`) timed out on segment 1 with 0 encoder counts while PWM 25–30 was commanded for 10 s —
-the motors had no battery power.
+Run `path_t6` (wooden floor, fresh batteries) completed all 10 segments in 25.4 s.
 
 ## Results
 
@@ -140,7 +138,7 @@ PWM → speed map, and the same refit in the Processing twin.
 | `Path_Reproduction/` | Robot firmware and logger (`path_t<trial>_*.csv`) |
 | `DigitalTwin_PathReproduction/` | Processing 4 sketch (based on the course `DigitalTwin`; `PathPlan`, `MotorsModel`, `RobotSimulation`, `Controller` replaced, `Simulator` extended; key C switches model, R restarts). The course `Controller.pde` referred to a non-existent type `RobotSimulation_c`; this version uses `Robot_c` |
 | `twin/` | Python twin (`twin.py`, models `course`, `calibrated`, `refit_t6`) and comparison helpers (`compare.py`) |
-| `data/real/path_t6.csv` | The real run; `failed_runs/` keeps the two runs without motor power |
+| `data/real/path_t6.csv` | The real run |
 | `data/twin/` | Twin runs exported by Python and by the Processing logic |
 | `analysis/path_reproduction_twin_vs_real.ipynb` | Analysis notebook with outputs — [open in Colab](https://colab.research.google.com/github/comradeofjustice/Bristol_odometry/blob/main/05_path_reproduction/analysis/path_reproduction_twin_vs_real.ipynb) |
 | `media/` | Video of the run (`path_run_floor.mp4`), 4× GIF and frame strip |
