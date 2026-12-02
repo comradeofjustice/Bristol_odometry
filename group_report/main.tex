@@ -20,10 +20,9 @@ A Digital Twin~[1] is useful only if it predicts what the physical robot does;
 the difference between a simulated and a real robot is known as the reality
 gap~[2]. Our task is a closed 10-segment path for a Pololu 3Pi+~[3] that
 should end on its start pose. It is a useful test because it combines every
-motion the robot has (straights, a reversal, two arcs of different radius and
-three on-the-spot rotations), so errors of different origin appear in one run,
-and because a closed path makes any error visible as a distance from the
-start. We use the Digital Twin supplied with the course (Processing) and
+motion the robot has (straights, a reversal, two arcs and three on-the-spot
+rotations), so errors of different origin appear in one run, and a closed
+path shows any error as a distance from the start. We use the Digital Twin supplied with the course (Processing) and
 changed only its parameters and its controller, which is now the control code
 that runs on the robot. All twin data and curves in this report are output of
 this Processing sketch.
@@ -60,7 +59,7 @@ x&\leftarrow x+d\cos\theta, &\quad y&\leftarrow y+d\sin\theta .
 \end{aligned}
 \label{eq:odo}
 \end{equation}
-We write the result as $P=g(n;r,B)$; it depends on the whole count series.
+We write the result as $P=g(n;r,B)$.
 
 \textbf{Decomposition.} The twin produces counts $n^{tw}$, the robot counts
 $n^{ac}$. With the same $r,B$ in both,
@@ -74,7 +73,7 @@ P_{\text{real}}-P_{\text{twin}}
 \end{equation}
 $\sigma$ needs only the two logs; $e$ needs the pose measured on the floor.
 Over repeated runs $e=\bar e+\varepsilon$: the mean $\bar e$ repeats
-(calibration residual of $r,B$), the spread $\varepsilon$ does not (slip,
+(for example a calibration residual of $r,B$), the spread $\varepsilon$ does not (slip,
 placement, reading); these are the systematic and non-systematic odometry
 errors of~[4].
 
@@ -121,8 +120,7 @@ The offset of the axle centre from the start mark and the heading were then
 read with a ruler and protractor (resolution 1\,mm, 1$^\circ$; $x$ = start
 heading, $y$ = left, angles anticlockwise). One trial stopped in a rotation
 and did not finish; it has no end measurement and is excluded, leaving five
-runs. The twin was run once with the same code and parameters (it is
-deterministic).
+runs. The twin is deterministic and was run once.
 
 \textbf{Calculation.} Each run $i$ gives three poses at a checkpoint (the end
 of a segment): the measured pose $P^{m}_i$, the robot's odometry
@@ -156,7 +154,7 @@ The repeating part and the spread of $e$ over the $N$ runs are
 with $s_x,s_y$ the standard deviations of $e_x,e_y$. $\sigma$ is computed at
 all ten checkpoints, $e$ and M$-$T only where a pose was measured.
 
-\PaperFigure[43mm]{figures/fig3_robot1.pdf}{}{}
+\PaperFigure[39mm]{figures/fig3_robot1.pdf}{}{}
   {Robot~1. Dashed: designed path; blue: twin; grey: odometry of the five real
    runs. Inset: end of the path with the twin, odometry and measured end
    poses (arrows: heading).}
@@ -226,13 +224,13 @@ taped to the floor and was filmed from above (Figure~\ref{fig:setup}); the
 pose in each pause was taken from the video. Against pencil marks at the tyre edges this measurement
 differs by 3.0\,mm on average (5.2\,mm max) and resolves 1$^\circ$.
 
-\PaperFigure[30mm]{figures/fig2_setup.pdf}{}{}
+\PaperFigure[28mm]{figures/fig2_setup.pdf}{}{}
   {Robot~2 at the start pose on four A4 sheets (594\,$\times$\,420\,mm): one
    video frame, turned so that $x$ points right. Red: start frame (100\,mm);
    dashed: designed path.}
   {fig:setup}
 
-\PaperFigure[43mm]{figures/fig4_robot2.pdf}{}{}
+\PaperFigure[39mm]{figures/fig4_robot2.pdf}{}{}
   {Robot~2. Dashed: designed path; purple: twin; grey: odometry of the three
    real runs; orange: measured pose at the ten checkpoints (arrows: heading).
    Checkpoints 3,4 / 5,6 / 8,9 are rotations on the spot.}
@@ -275,79 +273,84 @@ Checkpoint & $\sigma$ & $e$ & $\lVert\bar e\rVert$ & SD & M$-$T & $\sigma_\theta
 
 \section{Data processing and discussion}\label{sec:data}
 \textbf{From logs to $\sigma$ and $e$.} $P^{o}$ and $P^{t}$ are the odometry
-columns of the robot and twin logs at the last sample of each segment.
-Re-integrating the logged counts with Eq.~(\ref{eq:odo}) reproduces the
-logged odometry to 0.5\,mm, so the logged pose is $g(n^{ac})$. No measured
-value was altered or removed apart from the one incomplete trial.
+columns of the two logs at the last sample of each segment; re-integrating
+the logged counts with Eq.~(\ref{eq:odo}) reproduces them to 0.5\,mm. No
+measured value was altered or removed apart from the one incomplete trial.
 
-\PaperFigure[80mm]{figures/fig5_sigma_e.pdf}{}{}
+\PaperFigure[72mm]{figures/fig5_sigma_e.pdf}{}{}
   {Motor-model and odometry error at the ten checkpoints. Top: distances
    $\sigma$, $e$; bottom: heading errors $\sigma_\theta$, $e_\theta$. Mean
-   over runs, bars from the smallest to the largest run. Dashed: $\sigma$ of
-   robot~2 against a twin with motor gains measured on robot~2. Robot~1 has
-   a measured pose only at checkpoint~10.}
+   over runs, bars: smallest to largest run. Dashed: $\sigma$ of robot~2
+   against a twin with gains measured on robot~2. Robot~1 has a measured pose
+   only at checkpoint~10.}
   {fig:split}
 
 \textbf{What the split shows.} On both robots $\sigma$ is near zero after the
 first straight and accumulates with each turn (Figure~\ref{fig:split}). Its
-make-up differs: on robot~1 the mean $\sigma$ vector at the end is only
-1.6\,mm long while single runs reach 1.6--9.3\,mm, so the twin is nearly
-unbiased and the rest is run-to-run variation; on robot~2 the mean vector is
-4.1\,mm with runs at 4.6--5.9\,mm, a repeatable bias. $\sigma$ and $e$ are
-vectors and do not add in length.
+make-up differs. On robot~1 the position part is mostly run-to-run variation:
+the mean $\sigma$ vector at the end is 1.6\,mm long while single runs reach
+1.6--9.3\,mm. Its heading part is a bias: $\sigma_\theta$ is negative in all
+five runs. On robot~2 the position part is itself a bias: the mean vector is
+4.1\,mm with runs at 4.6--5.9\,mm. $\sigma$ and $e$ are vectors and do not add
+in length.
 
 \textbf{Testing an explanation.} We expected robot~2's bias to come from its
 borrowed motor values. To test this we measured its gains from the steady
 wheel speeds in the five earlier runs: $k=3.925/3.391$, $u_d=10.6/10.7$
-(L/R). On the three held-out runs these predict the wheel speed to 4.7 and
-6.8\,mm/s, against 16.9 and 21.3\,mm/s with the borrowed values (mean speed
-69\,mm/s). The twin with the measured gains, however, has the same pose error:
+(L/R). On the three held-out runs these predict the wheel speed (mean
+69\,mm/s) to 4.7 and 6.8\,mm/s, against 16.9 and 21.3\,mm/s before. The twin with the measured gains, however, has the same pose error:
 $\sigma$ is 4.4\,mm (before 4.3) and its bias 4.8\,mm (before 4.1). The
 explanation is rejected. Because the controller closes the loop on counts, a
-wrong steady gain changes how fast a segment is driven, not where it ends;
-what remains must arise where the loop cannot act: at the start and stop of
-each segment.
+wrong steady gain changes how fast a segment is driven, not where it ends.
+The remaining error points to where the loop does not act, the start and stop
+of each segment; we have not tested this.
 
 \textbf{Does the gap matter?} The path is 0.9\,m of travel and $540^\circ$ of
-turning. A gap of 4--6\,mm is about 0.5\,\% of the travel and a twentieth of
-the robot's 97\,mm diameter: the twin is adequate to predict where this robot
-ends on a path of this length. It is not adequate for longer paths without an
-external reference, since both errors grow with every turn.
+turning. The twin predicts where the robot ends to 4--6\,mm on average and
+9\,mm in the worst run: 0.5--1\,\% of the travel and at most a tenth of the
+robot's 97\,mm diameter. This is adequate for a path of this length, but not
+for longer paths without an external reference, since both errors grow with
+every turn.
 
 \textbf{Development and limitations.} With the original controller robot~2
 stalled in the $180^\circ$ arc, its inner wheel commanded below its start
 threshold; this led to the start-kick in firmware and twin, and is why the
-robots differ in firmware. Robot~1 has one hand-read pose per run, so its $e$
-is known only at the end and its 3.7\,mm mean is close to the reading
-resolution. Robot~2 has three runs. The robots ran on different days and
-surfaces, so the tables compare the two parts within a robot, not the robots.
-Slip was not measured: the split of $e$ rests on repeatability only.
+robots differ in firmware. Robot~1 has one hand-read pose per run. The
+repeating part of its $e$ is distinguishable from zero ($-3.4\pm1.0$\,mm in
+$x$, mean and standard error), but from end poses alone we cannot tell a
+residual in $r,B$ from a repeated placement offset. Robot~2 has three runs.
+The robots ran on different days and surfaces, so results are stated per
+robot and the robots are not compared with each other. Slip was not measured.
 
 \section{Conclusion}
 \textbf{The gap has two parts that are seen in different ways.} The
 motor-model error is visible in the logs of every run. The odometry error is
-invisible to robot and twin alike, because both hold the same encoder-based
-belief about the pose; only an external measurement shows it. A twin can
-match a robot's logs and still be wrong about where the robot is.
+invisible to robot and twin alike, since both hold the same encoder-based
+belief about the pose: a twin can match a robot's logs and still be wrong
+about where the robot is.
 
-\textbf{Geometry first, then transients, not gain.} With $r,B$ identified
-against external pose measurements, robot~2's odometry error (1.7\,mm) is
-below what we can measure, while robot~1 keeps a repeating 3.7\,mm: an
-external reference for $r,B$ is the most important thing to get right. For
-the motor model, the steady gain does not matter to the pose: correcting it on
-robot~2 improved the predicted speed more than threefold and left $\sigma$ unchanged. A
-count difference of 3--6 counts at the end of a segment becomes a heading
-error that every later segment carries on ($1^\circ$ is 1.7\,mm per
-100\,mm), so the twin must model how each wheel starts and stops.
+\textbf{Once $r,B$ are calibrated, the motor model limits the twin.} This
+answers our question, and against our expectation: the motor-model error was
+not the smaller part. On robot~1 the two are equal in position (4.2 and
+4.7\,mm) and the motor model dominates in heading ($-3.4^\circ$ of
+$-4.1^\circ$). On robot~2 the odometry error (1.7\,mm) is below what we can
+measure and the motor-model error is 4.3\,mm.
 
-\textbf{What a deterministic twin cannot do.} Robot~1's twin is unbiased, yet
-single runs differ from it by up to 9.3\,mm. Predicting one run better than
-this needs a model of run-to-run variation, not better parameters.
+\textbf{It is not the gain.} Measuring robot~2's gains improved the predicted
+wheel speed more than threefold and left $\sigma$ unchanged: a controller
+that closes the loop on counts removes the effect of a wrong steady gain on
+the pose. It cannot remove a difference of a few counts between the wheels
+when a segment starts and stops, which becomes a heading error that every
+later segment carries on ($1^\circ$ is 1.7\,mm per 100\,mm). We expect the
+twin to need a model of how each wheel starts and stops; this is untested.
 
-\textbf{Next.} Contrary to our expectation, the motor-model error was not the
-smaller part on either robot. The next experiments are a step response of
-each wheel from rest, to model start and stop, and robot~1 at the ten
-checkpoints on the same sheets as robot~2.
+\textbf{A deterministic twin has a floor.} In position robot~1's twin has
+almost no bias (1.6\,mm), yet single runs differ from it by up to 9.3\,mm.
+Predicting one run better than this needs a model of run-to-run variation,
+not better parameters.
+
+\textbf{Next.} A step response of each wheel from rest, to test this, and
+robot~1 at the ten checkpoints, to locate its odometry error.
 
 \section*{Evidence and sources}
 {\footnotesize\raggedright\sloppy
