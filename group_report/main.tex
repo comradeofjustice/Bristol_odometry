@@ -129,8 +129,7 @@ with a ruler and protractor (resolution 1\,mm, 1$^\circ$). In E2 and E3 the pose
 at each 3\,s pause was taken from pencil marks at the tyre edges (photographed
 and rectified) or from an overhead video in which the robot top is matched in
 every frame; against the pencil marks the video poses differ by 3.0\,mm mean
-(5.2\,mm max) and 1.2$^\circ$. The twins were run once each (they are
-deterministic).
+(5.2\,mm max) and 1.2$^\circ$. Each twin was run once (it is deterministic).
 
 \section{Results}\label{sec:results}
 \textbf{E1: on robot~1 the twin is right to within 6\,mm.}
@@ -204,12 +203,12 @@ end--start: measured distance of the end pose from the start. Mean over runs.}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
 \toprule
  & final $e$ & final $\Delta\theta$ & mean $e$ & end--start \\
-Experiment (twin) & mm & & mm & mm \\
+Experiment, physical $r,B$ in twin & mm & & mm & mm \\
 \midrule
-E1 (twin, robot-1 $r,B$) & 5.5 & $+3.6^\circ$ & -- & 4.5 \\
-E2 (twin, robot-2 physical $r,B$) & 8.1 & $-0.2^\circ$ & 5.9 & 41.2 \\
-\quad if twin keeps robot-1 $r,B$ & 43.5 & $+23.5^\circ$ & 34.9 & 41.2 \\
-E3 (twin, robot-2 $r,B$) & 6.3 & $+1.9^\circ$ & 4.9 & 5.4 \\
+E1, twin $r,B$ of robot 1 & 5.5 & $+3.6^\circ$ & -- & 4.5 \\
+E2, twin $r,B$ of robot 2 & 8.1 & $-0.2^\circ$ & 5.9 & 41.2 \\
+E2, twin $r,B$ of robot 1 & 43.5 & $+23.5^\circ$ & 34.9 & 41.2 \\
+E3, twin $r,B$ of robot 2 & 6.3 & $+1.9^\circ$ & 4.9 & 5.4 \\
 \bottomrule
 \end{tabularx}
 \end{minipage}
@@ -223,7 +222,7 @@ $-18$ and $+38$ PWM. The one-deadband twin predicts completion in both cases;
 with stiction it reproduces the robot-2 stall, and with the start-kick all
 five E2 and three E3 trials completed.
 
-\PaperFigure[38mm]{figures/fig5_stall.pdf}{}{}
+\PaperFigure[34mm]{figures/fig5_stall.pdf}{}{}
   {Inner (left) wheel counts of robot~2 during the 180$^\circ$ arc (segment
    2). The two original-controller trials and the stiction twin stay at zero;
    the one-deadband twin and the five start-kick trials complete the arc.}
@@ -259,8 +258,7 @@ slip; the same ratio in rotations and arcs points to geometry.
 
 \textbf{Next experiment.} Measure robot~1 at the ten checkpoints with the
 start-kick firmware on the same sheets, and fit $B$ separately from rotations
-and from arcs on two surfaces: if the two values differ, the turn error is
-slip rather than geometry.
+and from arcs: if the values differ, the turn error is slip, not geometry.
 
 \textbf{Conclusion.} With its own wheel parameters, each robot ended within
 about 6\,mm of its twin's prediction; with robot~1's parameters in its control code,
