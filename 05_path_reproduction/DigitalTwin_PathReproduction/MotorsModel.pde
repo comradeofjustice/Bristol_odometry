@@ -30,8 +30,10 @@ class MotorsModel_c {
     int delayed = (queueIndex - model.rightDelayMs + rightQueue.length) % rightQueue.length;
     float uRight = rightQueue[delayed];
     queueIndex = (queueIndex + 1) % rightQueue.length;
-    left.update(uLeft, model.kLeft, model.deadband, model.tauMs);
-    right.update(uRight, model.kRight, model.deadband, model.tauMs);
+    left.update(uLeft, model.kLeft, model.deadband, model.tauMs,
+      model.stiction, model.startLF, model.startLB);
+    right.update(uRight, model.kRight, model.deadband, model.tauMs,
+      model.stiction, model.startRF, model.startRB);
   }
 
   void reset() {
@@ -51,9 +53,13 @@ class MotorModel_c {
   void setPWM(float value) { pwm = constrain(value, -200, 200); }
 
   /** @brief Moves the wheel speed one millisecond towards its target. */
-  void update(float u, float gain, float deadband, float tauMs) {
+  void update(float u, float gain, float deadband, float tauMs,
+    boolean stiction, float startForward, float startBack) {
     float target = 0;
     if (abs(u) > deadband) target = (u > 0 ? 1 : -1) * gain * (abs(u) - deadband);
+    // Stiction: a wheel that is not moving stays still below its start threshold.
+    boolean moving = abs(speedMmPerS) > 1.0;
+    if (stiction && !moving && abs(u) < (u >= 0 ? startForward : startBack)) target = 0;
     speedMmPerS += (target - speedMmPerS) / tauMs;
   }
 }

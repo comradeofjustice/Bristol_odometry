@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Three experiments of the group report: numbers (results_three.json) and Figures 3-5.
+"""Three experiments of the group report: numbers (results_three.json) and Figures 3-6.
+All twin data come from the Processing Digital Twin: run
+../05_path_reproduction/DigitalTwin_PathReproduction in Processing and press E (or start it
+with TWIN_BATCH=1); it writes twin_runs/*.csv, which this script reads.
 E1: robot 1, its own r,B     (end pose, 5 runs, ruler)   - ../05_path_reproduction/data/e1_robot1/
 E2: robot 2, robot-1 r,B     (10 checkpoints, 5 runs)    - ../07_robot2/
 E3: robot 2, robot-2 r,B     (10 checkpoints, 3 runs)    - ../07_robot2/
@@ -11,7 +14,9 @@ import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 E1 = os.path.join(ROOT, "05_path_reproduction", "data", "e1_robot1"); R2 = os.path.join(ROOT, "07_robot2")
 sys.path.insert(0, os.path.join(ROOT, "05_path_reproduction", "twin"))
-import twin
+import twin   # only for the designed path (nominal_path)
+PDE = os.path.join(ROOT, "05_path_reproduction", "DigitalTwin_PathReproduction", "twin_runs")
+import glob
 
 plt.rcParams.update({"font.size": 7, "axes.labelsize": 7, "legend.fontsize": 6, "xtick.labelsize": 6.5,
                      "ytick.labelsize": 6.5, "axes.titlesize": 7.5})
@@ -26,7 +31,7 @@ def checkpoints(df):
 
 R = {}
 # ---------------------------------------------------------------- Exp 1
-t1 = twin.run("refit_t6", checkpoint_pause_ms=0)
+t1 = pd.read_csv(os.path.join(PDE, "e1_robot1.csv"))
 m = pd.read_csv(os.path.join(E1, "trials_measured.csv")); ok = m[m.status == "ok"].copy()
 e_tw = t1.iloc[-1]; tw_end = np.array([e_tw.x_true_mm, e_tw.y_true_mm, float(wrap(math.degrees(e_tw.theta_true_rad)))])
 ok["e_twin"] = np.hypot(tw_end[0] - ok.measured_dx_mm, tw_end[1] - ok.measured_dy_mm)
@@ -46,9 +51,9 @@ R["exp1"] = dict(n=len(ok), twin_end=tw_end.round(2).tolist(),
 # ---------------------------------------------------------------- Exp 2 / 3
 A = pd.read_csv(os.path.join(R2, "robot2_checkpoints_measured_all.csv"))
 e2 = A[A.firmware.str.startswith("robot-1")]; e3 = A[A.firmware.str.startswith("robot-2")]
-tw_r1 = pd.read_csv(os.path.join(R2, "twin_runs", "twin_r1_calibrated.csv"))          # robot-1 twin, kick + pauses
-tw_r2 = pd.read_csv(os.path.join(R2, "twin_runs", "twin_r2_twin.csv"))                # re-identified robot 2, robot-1 firmware
-tw_r2c = pd.read_csv(os.path.join(R2, "twin_runs", "twin_r2_twin_calibrated_fw.csv")) # re-identified robot 2, calibrated firmware
+tw_r1 = pd.read_csv(os.path.join(PDE, "e2_robot1_model.csv"))   # model keeps robot-1 r,B
+tw_r2 = pd.read_csv(os.path.join(PDE, "e2_robot2.csv"))         # robot-2 physical r,B, robot-1 r,B in control code
+tw_r2c = pd.read_csv(os.path.join(PDE, "e3_robot2.csv"))        # robot-2 r,B in control code and model
 def errs(E, T):
     P = checkpoints(T); out = []
     for _, g in E.groupby("trial"):
@@ -67,6 +72,27 @@ def vs_design(E):
                 final_heading=float(wrap(f.real_heading_deg).mean()),
                 odom_gap_mean=float(np.hypot(E.real_x_mm - E.odom_x_mm, E.real_y_mm - E.odom_y_mm).mean()))
 R["exp2_real_vs_design"] = vs_design(e2); R["exp3_real_vs_design"] = vs_design(e3)
+
+def motion_s(df):
+    """Sum over the 10 segments of the time from segment start to the last encoder change."""
+    tot = 0.0
+    for sg in range(1, 11):
+        x = df[df.segment == sg]; c = x.left_counts.values + 1j * x.right_counts.values
+        ch = np.where(np.diff(c) != 0)[0]
+        if len(ch): tot += (x.time_ms.values[ch[-1] + 1] - x.time_ms.values[0]) / 1000
+    return float(tot)
+def seg_counts(df):
+    return np.array([[df[df.segment == sg][k].iloc[-1] - df[df.segment == sg][k].iloc[0] for k in ("left_counts", "right_counts")] for sg in range(1, 11)])
+e1_logs = [pd.read_csv(os.path.join(E1, f), comment="#") for f in ok.log_file]
+k2_logs = [pd.read_csv(f, comment="#") for f in sorted(glob.glob(os.path.join(R2, "logs", "path_robot2kick_t*.csv")))]
+tw_r2g = pd.read_csv(os.path.join(PDE, "e2_robot2_refit_gains.csv"))
+R["timing"] = dict(e1_real_motion_s=[round(motion_s(d), 2) for d in e1_logs], e1_twin_motion_s=round(motion_s(t1), 2),
+                   robot2_real_motion_s=[round(motion_s(d), 2) for d in k2_logs], robot2_twin_refit_gains_motion_s=round(motion_s(tw_r2g), 2),
+                   robot2_twin_motion_s=round(motion_s(tw_r2), 2))
+R["exp1"]["count_diff_twin_minus_real_max_abs_per_run"] = [int(np.abs(seg_counts(t1) - seg_counts(d)).max()) for d in e1_logs]
+R["exp1"]["count_diff_mean_abs"] = float(np.mean([np.abs(seg_counts(t1) - seg_counts(d)).mean() for d in e1_logs]))
+st = pd.read_csv(os.path.join(PDE, "e2_robot2_original_controller.csv")); od = pd.read_csv(os.path.join(PDE, "e2_robot2_original_controller_one_deadband.csv"))
+R["stall_twin"] = dict(stiction_last_segment_reached=int(st[st.segment <= 10].segment.max()), one_deadband_last_segment_reached=int(od[od.segment <= 10].segment.max()))
 json.dump(R, open(os.path.join(HERE, "results_three.json"), "w"), indent=1)
 print(json.dumps(R, indent=1))
 
@@ -96,7 +122,7 @@ arrows(ins, ok.measured_dx_mm, ok.measured_dy_mm, ok.measured_dtheta_deg, 4.5, c
 ins.set_xlim(-9, 9); ins.set_ylim(-6.5, 7.5); ins.set_aspect("equal"); ins.tick_params(labelsize=5.5, length=2)
 ins.text(0.03, 0.95, "end (mm)", transform=ins.transAxes, fontsize=5.5, va="top"); ins.grid(True, lw=0.3, alpha=0.5)
 ax.indicate_inset_zoom(ins, edgecolor="0.3", lw=0.6)
-fig.tight_layout(pad=0.3); fig.savefig(os.path.join(HERE, "figures", "fig3_exp1.pdf")); plt.close(fig)
+fig.tight_layout(pad=0.3); fig.savefig(os.path.join(HERE, "figures", "fig3_e1.pdf")); plt.close(fig)
 
 def cp_fig(E, tw, lab_tw, lab_real, fname, labels, col=None):
     fig, ax = plt.subplots(figsize=(3.4, 2.3)); base(ax, tw, lab_tw, col)
@@ -111,7 +137,21 @@ def cp_fig(E, tw, lab_tw, lab_real, fname, labels, col=None):
 
 lab2 = [("1", (2, -8), [1]), ("2", (4, 3), [2]), ("3,4", (-14, 5), [3]), ("5,6", (5, -7), [5]), ("7", (-3, 6), [7]), ("8,9", (-14, -9), [8]), ("10", (-11, 5), [10])]
 # E2: same control code (robot-1 r,B) on a model with robot 2's physical r,B (purple)
-cp_fig(e2, tw_r2, "Twin (robot-2 physical $r,B$)", "Measured (5 runs)", os.path.join(HERE, "figures", "fig4_exp2_r2twin.pdf"), lab2, col="#7b3294")
+cp_fig(e2, tw_r2, "Twin (robot-2 physical $r,B$)", "Measured (5 runs)", os.path.join(HERE, "figures", "fig4_e2.pdf"), lab2, col="#7b3294")
 lab3 = [("1", (2, -8), [1]), ("2", (4, 3), [2]), ("3,4", (-12, 5), [3]), ("5,6", (5, -6), [5]), ("7", (-3, 6), [7]), ("8,9", (-14, -9), [8]), ("10", (-4, 6), [10])]
-cp_fig(e3, tw_r2c, "Twin (robot-2 $r,B$)", "Measured (3 runs)", os.path.join(HERE, "figures", "fig5_exp3.pdf"), lab3)
+cp_fig(e3, tw_r2c, "Twin (robot-2 $r,B$)", "Measured (3 runs)", os.path.join(HERE, "figures", "fig5_e3.pdf"), lab3)
+
+# Fig 6: stall in the 180 deg arc (segment 2), robot 2
+fig, ax = plt.subplots(figsize=(3.4, 1.7))
+def seg2(d):
+    x = d[d.segment == 2]; return (x.time_ms - x.time_ms.iloc[0]) / 1000, x.left_counts - x.left_counts.iloc[0]
+for i, d in enumerate(k2_logs):
+    ax.plot(*seg2(d), color="#1b9e77", lw=1.0, label="Real, start-kick (5 runs)" if i == 0 else None)
+for i, f in enumerate(sorted(glob.glob(os.path.join(R2, "logs", "path_robot2_t[34]_*.csv")))):
+    ax.plot(*seg2(pd.read_csv(f, comment="#")), color="k", lw=1.6, label="Real, original controller (2 runs)" if i == 0 else None)
+ax.plot(*seg2(od), color=C_TWIN, lw=1.2, ls=(0, (4, 2)), label="Twin, one deadband")
+ax.plot(*seg2(st), color="#7b3294", lw=1.2, ls=(0, (1.5, 1.5)), label="Twin + stiction")
+ax.set_xlabel("Time since start of segment 2 (s)"); ax.set_ylabel("Left (inner) wheel\ncounts"); ax.set_xlim(0, 10.2); ax.grid(True, lw=0.3, alpha=0.5)
+ax.legend(fontsize=5.8, loc="lower right", bbox_to_anchor=(1.0, 0.07), handlelength=1.8)
+fig.tight_layout(pad=0.3); fig.savefig(os.path.join(HERE, "figures", "fig6_stall.pdf")); plt.close(fig)
 print("figures written")

@@ -30,6 +30,11 @@ void setup() {
   //surface.setSize(displayWidth, displayHeight);
   //surface.setLocation(0, 0);
   surface.setTitle("CW2026 Digital Twin");
+  if (System.getenv("TWIN_BATCH") != null) {   // group-report twin runs, no window needed
+    runExperiments();
+    exit();
+    return;
+  }
   simulator = new Simulator(this, SURFACE_OFFSET_X_MM, SURFACE_OFFSET_Y_MM);
   
 }
@@ -44,5 +49,6 @@ void draw() {
  * @see Simulator#handleKey(char, int)
  */
 void keyPressed() {
+  if (key == 'e' || key == 'E') { runExperiments(); return; }
   simulator.handleKey(key, keyCode);
 }

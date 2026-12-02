@@ -25,9 +25,8 @@ robot~1 we measured a wheel radius of $r=16.36$\,mm and a wheel separation of
 $B=83.48$\,mm, and adapted the Digital Twin supplied with the course
 (Processing). We did not write a new simulator: we changed the twin's
 parameters and replaced its controller with the control code that runs on the
-robot. A batch version of the same model and control code (Python), used for
-all numbers here, matched robot~1's encoder counts within about 5 counts per
-segment. Encoder agreement, however, says nothing about the
+robot. All twin data and curves in this report are output of this Processing
+sketch. On robot~1 it matches the encoder counts within 6 counts per segment. Encoder agreement, however, says nothing about the
 \emph{physical} pose: the robot's odometry and the twin both use the
 controller's own $r$ and $B$, so both repeat the commanded path whether or not
 these values are right.
@@ -69,11 +68,11 @@ thresholds come from a deadband experiment on robot~2 on the same floor: a
 stopped wheel starts at 39/33 PWM (left forward/back) and 27/39 (right), but a
 turning wheel keeps turning down to 14--17.
 
-\PaperFigure[60mm]{figures/fig2_impl.pdf}{}{}
+\PaperFigure[60mm]{figures/fig2_twin.pdf}{}{}
   {Left: per-segment controller; blue boxes are the robot-2 additions. $p$:
    fraction of the wheel targets completed; $T_{\max}$: larger wheel target
-   (counts); $u$: PWM. Right: the batch version of the twin; blue boxes are
-   the options used for robot~2.}
+   (counts); $u$: PWM. Right: the twin; blue boxes are the options used for
+   robot~2.}
   {fig:implementation}
 
 The twin is the supplied course twin with two kinds of change. Its
@@ -83,8 +82,9 @@ with per-wheel gains above one deadband (14.1--14.9 PWM), a 5\,ms lag and a
 \emph{control code}: the same code as on the robot, so every change to the
 controller is made in both. The twin outputs the odometry the controller
 computes and the \emph{true} pose, integrated with the physical $r,B$. For
-robot~2 the batch version adds the start-kick, the pauses and optional
-\emph{stiction} (a stopped wheel moves only above its start threshold).
+robot~2 it also has the start-kick, the pauses and optional \emph{stiction} (a
+stopped wheel moves only above its start threshold). One key press runs every
+configuration of Table~\ref{tab:variables} and writes its log as a CSV file.
 
 \section{Experimental method}
 \begin{minipage}{\linewidth}
@@ -134,19 +134,19 @@ with a ruler and protractor (resolution 1\,mm, 1$^\circ$). In E2 and E3 the pose
 at each 3\,s pause was taken from pencil marks at the tyre edges (photographed
 and rectified) or from an overhead video in which the robot top is matched in
 every frame; against the pencil marks the video poses differ by 3.0\,mm mean
-(5.2\,mm max) and 1.2$^\circ$. Each twin was run once (it is deterministic).
+(5.2\,mm max) and 1.2$^\circ$. Each twin configuration was run once (it is deterministic).
 
 \section{Results}\label{sec:results}
-\textbf{E1: on robot~1 the twin is right to within 6\,mm.}
+\textbf{E1: on robot~1 the twin is right to within 7\,mm.}
 All five complete runs ended within 6.7\,mm of the start (Figure~\ref{fig:e1}):
 the mean end pose was $(-4.0,-0.6)$\,mm and $-1.6^\circ$, with a between-run
 standard deviation (SD) of 2.1\,mm and 1.1$^\circ$. The twin predicts
-$(1.2,-0.4)$\,mm and $+2.0^\circ$, so the final error is 5.5\,mm (2.3--8.0\,mm)
-and $+3.6^\circ$. The robot's odometry agrees with the measured pose to
+$(-0.2,-0.8)$\,mm and $+2.4^\circ$, so the final error is 4.1\,mm (0.8--6.9\,mm)
+and $+4.0^\circ$. The robot's odometry agrees with the measured pose to
 4.7\,mm. The remaining offset is systematic: every run stopped short in $x$,
 by 3.4\,mm on average relative to its odometry.
 
-\PaperFigure[55mm]{figures/fig3_exp1.pdf}{}{}
+\PaperFigure[55mm]{figures/fig3_e1.pdf}{}{}
   {E1, robot~1 with its own $r,B$. Dashed: designed path; orange: twin (true
    pose); blue: measured end pose of 5 runs. Inset: end of the path, arrows
    show heading (orange: twin).}
@@ -160,10 +160,10 @@ up to 77\,mm from the designed checkpoints and ended 41\,mm and $-21^\circ$
 from the start, nine times the 4.5\,mm of E1. Its odometry still reported the
 designed path (36.4\,mm from the measured pose on average), so on-board data
 alone would report success; a twin that keeps robot~1's physical $r,B$ does
-the same and misses the end pose by 43.5\,mm and $23.5^\circ$
+the same and misses the end pose by 42.0\,mm and $23.4^\circ$
 (Table~\ref{tab:final}).
 
-\PaperFigure[55mm]{figures/fig4_exp2_r2twin.pdf}{}{}
+\PaperFigure[55mm]{figures/fig4_e2.pdf}{}{}
   {E2, robot~2 with robot-1 $r,B$ in the control code. Dashed: designed
    path; purple: twin running the same control code on a model with robot~2's
    physical $r,B$; blue: measured pose at the ten checkpoints of 5 runs,
@@ -179,21 +179,21 @@ to 2.6\,mm mean (LOO). The fitted values are $B=87.72$\,mm (87.65--87.81 over
 folds) and $r=16.10$\,mm; a ruler across the tyre centres gave 88.5\,mm. The
 purple line in Figure~\ref{fig:e2} is the twin with these physical values (and
 stiction) under the unchanged control code: it passes through the measured
-checkpoints, with 5.9\,mm mean and 8.1\,mm final error. Because $r,B$ were
+checkpoints, with 5.8\,mm mean and 8.0\,mm final error. Because $r,B$ were
 fitted to these runs, this is an explanation, not yet a test; E3 is the test.
 
 \textbf{E3: control code and twin both adjusted to robot~2.}
 For E3 we changed, for robot~2 only, the two places that hold the wheel
 parameters: the control code now converts each segment into wheel targets with
 $r=16.10$, $B=87.72$\,mm, and the twin uses the same values in its controller
-and its physical model. Before the runs, this twin predicted that robot~2
-would end 3.9\,mm from the start. In three runs the real end pose was 5.4\,mm
-and $+1.4^\circ$ from the start, against 41\,mm and $-21^\circ$ in E2
-(Figure~\ref{fig:e3}); twin and robot differed by 4.9\,mm on average and
-6.3\,mm, $+1.9^\circ$ at the end. This is the level of E1, and close to the
+and its physical model. This twin predicts that robot~2 ends 3.4\,mm from
+the start. In three runs the real end pose was 5.4\,mm and $+1.4^\circ$ from
+the start, against 41\,mm and $-21^\circ$ in E2 (Figure~\ref{fig:e3}); twin
+and robot differed by 5.0\,mm on average and 5.6\,mm, $+0.2^\circ$ at the
+end. This is the level of E1, and close to the
 3.0\,mm error of the video measurement itself.
 
-\PaperFigure[55mm]{figures/fig5_exp3.pdf}{}{}
+\PaperFigure[55mm]{figures/fig5_e3.pdf}{}{}
   {E3, robot~2 with its own $r,B$ in control code and twin. Dashed: designed
    path; orange: twin; blue: measured pose at the ten checkpoints of 3 runs,
    arrows: mean heading.}
@@ -210,10 +210,10 @@ end--start: measured distance of the end pose from the start. Mean over runs.}
  & final $e$ & final $\Delta\theta$ & mean $e$ & end--start \\
 Experiment, physical $r,B$ in twin & mm & & mm & mm \\
 \midrule
-E1, twin $r,B$ of robot 1 & 5.5 & $+3.6^\circ$ & -- & 4.5 \\
-E2, twin $r,B$ of robot 2 & 8.1 & $-0.2^\circ$ & 5.9 & 41.2 \\
-E2, twin $r,B$ of robot 1 & 43.5 & $+23.5^\circ$ & 34.9 & 41.2 \\
-E3, twin $r,B$ of robot 2 & 6.3 & $+1.9^\circ$ & 4.9 & 5.4 \\
+E1, twin $r,B$ of robot 1 & 4.1 & $+4.0^\circ$ & -- & 4.5 \\
+E2, twin $r,B$ of robot 2 & 8.0 & $+0.4^\circ$ & 5.8 & 41.2 \\
+E2, twin $r,B$ of robot 1 & 42.0 & $+23.4^\circ$ & 34.1 & 41.2 \\
+E3, twin $r,B$ of robot 2 & 5.6 & $+0.2^\circ$ & 5.0 & 5.4 \\
 \bottomrule
 \end{tabularx}
 \end{minipage}
@@ -223,27 +223,28 @@ E3, twin $r,B$ of robot 2 & 6.3 & $+1.9^\circ$ & 4.9 & 5.4 \\
 the 180$^\circ$ arc: the inner wheel was commanded at most 31 PWM, below its
 39 PWM start threshold, and did not move in 10\,s (Figure~\ref{fig:stall}). On robot~1, one of six E1
 trials stopped in a rotation, with both wheels at rest for 9\,s while commanded
-$-18$ and $+38$ PWM. The one-deadband twin predicts completion in both cases;
+$-18$ and $+38$ PWM. With one deadband the twin predicts completion in both cases;
 with stiction it reproduces the robot-2 stall, and with the start-kick all
 five E2 and three E3 trials completed.
 
-\PaperFigure[34mm]{figures/fig5_stall.pdf}{}{}
+\PaperFigure[34mm]{figures/fig6_stall.pdf}{}{}
   {Inner (left) wheel counts of robot~2 during the 180$^\circ$ arc (segment
-   2). The two original-controller trials and the stiction twin stay at zero;
-   the one-deadband twin and the five start-kick trials complete the arc.}
+   2). The two original-controller trials and the twin with stiction stay at
+   zero; the twin with one deadband and the five start-kick trials complete
+   the arc.}
   {fig:stall}
 
 (b) \emph{Timing.} The twin's gains were fitted on one earlier robot-1 run. It
-predicts 25.2\,s of motion for E1, where the five runs took 26.1--29.6\,s
-(median 26.9\,s), and 21.5\,s for robot~2, whose median was 20.6\,s. End poses
-do not test timing.
+predicts 21.5\,s of wheel motion for E1, where the five runs took
+22.3--25.9\,s (median 23.1\,s), and 21.8\,s for robot~2, whose median was
+20.6\,s. End poses do not test timing.
 
 \section{Discussion and conclusion}
 \textbf{The twin does not transfer; its calibration does.} We had expected a
 few millimetres in all three experiments. This held when control code and twin had the
-robot's own parameters (E1: 5.5\,mm; E3: 6.3\,mm). With robot~1's values in
+robot's own parameters (E1: 4.1\,mm; E3: 5.6\,mm). With robot~1's values in
 the control code, robot~2 ended 41\,mm from the start (E2), and a twin that
-also kept robot~1's values missed it by 43.5\,mm. The cause is not a sim-to-real effect but a
+also kept robot~1's values missed it by 42.0\,mm. The cause is not a sim-to-real effect but a
 difference between two nominally identical robots: robot~2's effective wheel
 separation is 5\,\% larger, so every commanded turn is 5.6\,\% short, and its
 wheels are 1.6\,\% smaller. Only an external reference can reveal this, as in
@@ -255,7 +256,7 @@ both robots; and third, motor gains only where timing matters.
 
 \textbf{Limitations.} E1 measured the end pose only, by hand, on another day
 and without the start-kick and pauses, so it supports the baseline at the end
-of the path but cannot show errors that cancel along it; the 3--4$^\circ$ and
+of the path but cannot show errors that cancel along it; the 4$^\circ$ and
 4\,mm offsets in E1 are near its reading resolution. E2 and E3 used one robot,
 floor and battery set on one day, and E3 has three runs. It remains untested
 why robot~2's $B$ is larger and whether its turn error is geometry or wheel
@@ -307,22 +308,21 @@ Start-kick in \texttt{driveSegment} (\texttt{KICK\_PWM\_*},
 $r$, $B$ constants at the top of each sketch.
 
 \smallskip\textbf{Simulation configuration.}
-Adapted course twin (Processing)
-\texttt{05\_path\_reproduction/DigitalTwin\_PathReproduction/} (parameters and
-path in \texttt{PathPlan.pde}, control code in \texttt{Controller.pde}); batch
-version \texttt{05\_path\_reproduction/twin/twin.py} (model
-\texttt{refit\_t6} for E1); robot-2 extension
-\texttt{07\_robot2/analysis/twin\_robot2.py} (stiction, start-kick, pauses,
-$r$, $B$); predictions \texttt{analysis/twin\_predict.py} $\rightarrow$
-\texttt{twin\_runs/*.csv}.
+Digital Twin (the course Processing sketch, adapted):
+\texttt{05\_path\_reproduction/DigitalTwin\_PathReproduction/}. Parameters
+($r$, $B$, motor map, start thresholds) and path in \texttt{PathPlan.pde};
+control code with start-kick in \texttt{Controller.pde}; stiction in
+\texttt{MotorsModel.pde}. \texttt{runExperiments()} (key E) writes the twin
+logs of this report to \texttt{twin\_runs/e1\_robot1.csv},
+\texttt{e2\_robot2.csv}, \texttt{e2\_robot1\_model.csv},
+\texttt{e3\_robot2.csv} and the two original-controller runs of Figure~6.
 
 \smallskip\textbf{Analysis and figures.}
-\texttt{08\_three\_experiments/three\_experiments.py} computes Table~2 and
-Figures 3--5 ($\rightarrow$ \texttt{results\_three.json},
-\texttt{figures/}); pose measurement from photos and video
-\texttt{07\_robot2/analysis/measurement/}; re-identification
-\texttt{07\_robot2/analysis/reint.py}; E2/E3 summary values
-\texttt{07\_robot2/analysis/results\_analysis.json}.
+\texttt{08\_three\_experiments/three\_experiments.py} reads these twin logs
+and the measurements and computes Table~2 and Figures 3--6 ($\rightarrow$
+\texttt{results\_three.json}, \texttt{figures/}); pose measurement from photos
+and video \texttt{07\_robot2/analysis/measurement/}; re-identification of
+$r,B$ \texttt{07\_robot2/analysis/reint.py}.
 
 \smallskip\textbf{Robot-1 calibration.}
 \texttt{02\_wheel\_radius/} and \texttt{03\_wheel\_separation/}.\par}

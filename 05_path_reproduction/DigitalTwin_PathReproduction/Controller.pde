@@ -20,6 +20,13 @@ class Controller_c {
   float odomX = 0, odomY = 0, odomTheta = 0;
   ArrayList<String> rows = new ArrayList<String>();
   ArrayList<float[]> truePath = new ArrayList<float[]>();
+  CtrlConfig_c cfg = new CtrlConfig_c();
+  int kickLeftCount = 0, kickRightCount = 0;      // start-kick: last count seen
+  long kickLeftMs = 0, kickRightMs = 0;           // and when it last changed
+  String endReason = "done";
+
+  Controller_c() { }
+  Controller_c(CtrlConfig_c cfgIn) { cfg = cfgIn; }
 
   void reset() {
     signal = 0;
@@ -37,7 +44,7 @@ class Controller_c {
 
   boolean finished() { return mode == STOPPED; }
 
-  float countsPerMm() { return CTRL_CPR / (TWO_PI * CTRL_WHEEL_RADIUS_MM); }
+  float countsPerMm() { return CTRL_CPR / (TWO_PI * cfg.radiusMm); }
 
   void update(Robot_c robot) {
     long now = robot.getMillis();
@@ -65,7 +72,7 @@ class Controller_c {
       startSegment(now, leftCounts, rightCounts);
     } else if (mode == MOVING) {
       driveSegment(robot, now, leftCounts, rightCounts);
-    } else if (mode == SETTLING && now - settleStartMs >= SETTLE_MS + CHECKPOINT_PAUSE_MS) {
+    } else if (mode == SETTLING && now - settleStartMs >= SETTLE_MS + cfg.checkpointPauseMs) {
       segIndex++;
       if (segIndex >= PATH.length) endMotion(robot, now);
       else startSegment(now, leftCounts, rightCounts);
@@ -92,11 +99,13 @@ class Controller_c {
     float ds = 0.5 * (sl + sr);
     odomX += ds * cos(odomTheta);
     odomY += ds * sin(odomTheta);
-    odomTheta += (sr - sl) / CTRL_WHEEL_SEPARATION_MM;
+    odomTheta += (sr - sl) / cfg.separationMm;
   }
 
   void startSegment(long now, int leftCounts, int rightCounts) {
-    float[] s = wheelDistances(PATH[segIndex], CTRL_WHEEL_SEPARATION_MM);
+    float[] s = wheelDistances(PATH[segIndex], cfg.separationMm);
+    kickLeftCount = leftCounts; kickRightCount = rightCounts;
+    kickLeftMs = now; kickRightMs = now;
     targetLeft = s[0] * countsPerMm();
     targetRight = s[1] * countsPerMm();
     segLeft0 = leftCounts;
@@ -135,6 +144,7 @@ class Controller_c {
       return;
     }
     if (now - segStartMs >= SEGMENT_TIMEOUT_MS) {
+      endReason = "timeout seg " + (segIndex + 1);
       endMotion(robot, now);
       return;
     }
@@ -144,8 +154,15 @@ class Controller_c {
     float magL = FF_DEADBAND + (base - FF_DEADBAND) * al / tmax;
     float magR = FF_DEADBAND + (base - FF_DEADBAND) * ar / tmax;
     float corr = constrain(K_SYNC * (pl - pr) * tmax, -MAX_CORRECTION, MAX_CORRECTION);
-    leftPwm = (targetLeft >= 0 ? 1 : -1) * (magL - corr);
-    rightPwm = (targetRight >= 0 ? 1 : -1) * (magR + corr);
+    float cl = magL - corr, cr = magR + corr;
+    if (cfg.kick) {       // start-kick: a commanded wheel with no count change for stallMs
+      if (leftCounts != kickLeftCount) { kickLeftCount = leftCounts; kickLeftMs = now; }
+      if (rightCounts != kickRightCount) { kickRightCount = rightCounts; kickRightMs = now; }
+      if (al > 0.5 && now - kickLeftMs >= cfg.stallMs) cl = max(cl, targetLeft >= 0 ? cfg.kickLF : cfg.kickLB);
+      if (ar > 0.5 && now - kickRightMs >= cfg.stallMs) cr = max(cr, targetRight >= 0 ? cfg.kickRF : cfg.kickRB);
+    }
+    leftPwm = (targetLeft >= 0 ? 1 : -1) * cl;
+    rightPwm = (targetRight >= 0 ? 1 : -1) * cr;
     robot.setMotorPWM(leftPwm, rightPwm);
   }
 
@@ -166,8 +183,13 @@ class Controller_c {
  * @return The final true pose {x, y, theta}.
  */
 float[] runBatch(TwinModel_c model, String csvPath) {
+  return runBatch(model, new CtrlConfig_c(), csvPath);
+}
+
+/** @brief As above, with the control-code settings (r, B, pause, start-kick). */
+float[] runBatch(TwinModel_c model, CtrlConfig_c cfg, String csvPath) {
   Robot_c r = new Robot_c(model, null, 0, 0);
-  Controller_c c = new Controller_c();
+  Controller_c c = new Controller_c(cfg);
   c.setSignal(1);
   int guard = 0;
   while (!c.finished() && guard < 20000) {
@@ -178,4 +200,35 @@ float[] runBatch(TwinModel_c model, String csvPath) {
   }
   c.writeCsv(csvPath);
   return new float[] {r.odometry.pose.x, r.odometry.pose.y, r.odometry.pose.theta};
+}
+
+/**
+ * @brief The twin runs of the group report (key E, or environment variable
+ * TWIN_BATCH=1 to run them and quit). CSVs go to twin_runs/ in the sketch folder.
+ *   e1_robot1          robot 1: control code and model with r = 16.36, B = 83.48
+ *   e2_robot2          robot 2: control code keeps robot-1 r, B; model has robot-2 r, B + stiction
+ *   e2_robot1_model    as e2, but the model also keeps robot-1 r, B (what an un-recalibrated twin predicts)
+ *   e3_robot2          robot 2: robot-2 r, B in control code and model
+ * E2 and E3 use the robot-2 firmware options: start-kick and 3 s checkpoint pauses.
+ */
+void runExperiments() {
+  String d = sketchPath("twin_runs") + java.io.File.separator;
+  CtrlConfig_c robot1Code = new CtrlConfig_c();
+  CtrlConfig_c robot2CodeR1 = new CtrlConfig_c(CTRL_WHEEL_RADIUS_MM, CTRL_WHEEL_SEPARATION_MM, 3000, true);
+  CtrlConfig_c robot2CodeR2 = new CtrlConfig_c(ROBOT2_WHEEL_RADIUS_MM, ROBOT2_WHEEL_SEPARATION_MM, 3000, true);
+  float[] a = runBatch(REFIT_T6_MODEL, robot1Code, d + "e1_robot1.csv");
+  float[] b = runBatch(ROBOT2_MODEL, robot2CodeR1, d + "e2_robot2.csv");
+  float[] c = runBatch(CALIBRATED_MODEL, robot2CodeR1, d + "e2_robot1_model.csv");
+  float[] e = runBatch(ROBOT2_MODEL, robot2CodeR2, d + "e3_robot2.csv");
+  // E2 without the start-kick (original controller): reproduces the stall in the 180 deg arc
+  CtrlConfig_c robot2NoKick = new CtrlConfig_c(CTRL_WHEEL_RADIUS_MM, CTRL_WHEEL_SEPARATION_MM, 3000, false);
+  float[] f = runBatch(ROBOT2_MODEL, robot2NoKick, d + "e2_robot2_original_controller.csv");
+  float[] g = runBatch(CALIBRATED_MODEL.withGeometry("robot2_no_stiction", ROBOT2_WHEEL_SEPARATION_MM, ROBOT2_WHEEL_RADIUS_MM),
+    robot2NoKick, d + "e2_robot2_original_controller_one_deadband.csv");
+  // timing check: robot-2 model with the gains re-fitted on robot-1 run t6
+  runBatch(REFIT_T6_MODEL.withGeometry("robot2_refit", ROBOT2_WHEEL_SEPARATION_MM, ROBOT2_WHEEL_RADIUS_MM).withStiction(39, 33, 27, 39),
+    robot2CodeR1, d + "e2_robot2_refit_gains.csv");
+  println("twin_runs written. End pose (true): e1 " + nf(a[0], 0, 1) + "," + nf(a[1], 0, 1)
+    + "  e2 " + nf(b[0], 0, 1) + "," + nf(b[1], 0, 1) + "  e2 robot-1 model " + nf(c[0], 0, 1) + "," + nf(c[1], 0, 1)
+    + "  e3 " + nf(e[0], 0, 1) + "," + nf(e[1], 0, 1));
 }
