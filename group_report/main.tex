@@ -33,10 +33,12 @@ We therefore measured the physical pose in three experiments, each of which
 answers one question and motivates the next.
 \textbf{E1, baseline:} on robot~1, with its own $r,B$, how far is the physical
 robot from its twin?
-\textbf{E2, transfer:} with the same firmware and twin on a second robot of the
-same model, does the prediction still hold?
-\textbf{E3, re-calibration:} if robot~2 is given its own $r,B$, measured again
-from E2, does the difference return to the baseline?
+\textbf{E2, transfer:} the control code keeps robot~1's $r,B$ and is run
+unchanged on a second robot of the same model: where does robot~2 really go?
+\textbf{E3, re-calibration:} robot~2's own values, $r=16.10$\,mm and
+$B=87.72$\,mm (identified from the E2 checkpoints), are put into both the
+control code and the twin: does robot~2 then follow the path as its twin
+predicts?
 Because the robots are nominally identical and the controller is closed-loop on
 the encoders, we expected a difference of a few millimetres in all three.
 
@@ -82,8 +84,9 @@ robot-specific $r,B$.
 \section{Experimental method}
 \begin{minipage}{\linewidth}
 \captionof{table}{The three experiments. The independent variables are the
-robot and the $r,B$ (mm) used by firmware and twin; path, gains and controller
-law are the same.}
+robot and the $r,B$ (mm) in the control code. The twin always runs the same
+control code as the robot and integrates the true pose with the stated
+physical $r,B$. Path, gains and controller law are the same.}
 \label{tab:variables}
 \small
 \renewcommand{\arraystretch}{1.08}
@@ -93,8 +96,8 @@ law are the same.}
  & \textbf{E1 baseline} & \textbf{E2 transfer} & \textbf{E3 re-calibr.} \\
 \midrule
 Robot & 1 & 2 & 2 \\
-Firmware $r,B$ & 16.36, 83.48 & 16.36, 83.48 & 16.10, 87.72 \\
-Twin $r,B$ & 16.36, 83.48 & 16.36, 83.48 & 16.10, 87.72 \\
+Control code $r,B$ & 16.36, 83.48 & 16.36, 83.48 & 16.10, 87.72 \\
+Twin physical $r,B$ & 16.36, 83.48 & 16.10, 87.72 & 16.10, 87.72 \\
 Controller & original & + start-kick, pauses & + start-kick, pauses \\
 Measured pose & end of path; ruler, protractor & 10 checkpoints; marks, video & 10 checkpoints; video \\
 Complete runs & 5 (of 6) & 5 & 3 \\
@@ -145,31 +148,41 @@ by 3.4\,mm on average relative to its odometry.
    show heading (orange: twin).}
   {fig:e1}
 
-\textbf{E2: the same firmware and twin fail on robot~2.}
-The robot-1 twin again stays on the designed path, but robot~2 under-turned in
-every arc and rotation (Figure~\ref{fig:e2}): the measured turn was
-$0.944\pm0.005$ of the turn reported by its encoders (6 turning segments, 5
-runs). The error therefore grew at each turn, to 63--65\,mm at checkpoints 8--9
-and 43.5\,mm and $23.5^\circ$ at the end, eight times the E1 baseline
-(Table~\ref{tab:final}). Robot~2's odometry was wrong by the same amount
-(36.4\,mm mean), so on-board data alone would report success.
+\textbf{E2: robot~1's parameters in the control code take robot~2 off the
+path.} Robot~2 under-turned in every arc and rotation (Figure~\ref{fig:e2}):
+the measured turn was $0.944\pm0.005$ of the turn reported by its encoders (6
+turning segments, 5 runs). The error therefore grew at each turn: robot~2 was
+up to 77\,mm from the designed checkpoints and ended 41\,mm and $-21^\circ$
+from the start, nine times the 4.5\,mm of E1. Its odometry still reported the
+designed path (36.4\,mm from the measured pose on average), so on-board data
+alone would report success; a twin that keeps robot~1's physical $r,B$ does
+the same and misses the end pose by 43.5\,mm and $23.5^\circ$
+(Table~\ref{tab:final}).
 
-\PaperFigure[59mm]{figures/fig4_exp2.pdf}{}{}
-  {E2, robot~2 with robot-1 $r,B$. Dashed: designed path; orange: robot-1
-   twin; blue: measured pose at the ten checkpoints of 5 runs, arrows: mean
-   heading. Labels: checkpoints; 3,4 / 5,6 / 8,9 are rotations on the spot.}
+\PaperFigure[59mm]{figures/fig4_exp2_r2twin.pdf}{}{}
+  {E2, robot~2 with robot-1 $r,B$ in the control code. Dashed: designed
+   path; purple: twin running the same control code on a model with robot~2's
+   physical $r,B$; blue: measured pose at the ten checkpoints of 5 runs,
+   arrows: mean heading. Labels: checkpoints; 3,4 / 5,6 / 8,9 are rotations
+   on the spot.}
   {fig:e2}
 
 \textbf{The E2 error is repeatable and explained by two parameters.}
 The gap between measured pose and odometry varied between runs by only
 0.4--2\,mm (SD per checkpoint), while its mean reached 67\,mm. Fitting $r$ and
 $B$ to four runs and recomputing the odometry of the fifth reduced the error
-to 2.6\,mm mean (LOO). The fitted values are $B=87.7$\,mm (87.65--87.81 over
-folds) and $r=16.10$\,mm; a ruler across the tyre centres gave 88.5\,mm. A twin
-with these values and stiction predicts the E2 checkpoints to 5.9\,mm mean.
+to 2.6\,mm mean (LOO). The fitted values are $B=87.72$\,mm (87.65--87.81 over
+folds) and $r=16.10$\,mm; a ruler across the tyre centres gave 88.5\,mm. The
+purple line in Figure~\ref{fig:e2} is the twin with these physical values (and
+stiction) under the unchanged control code: it passes through the measured
+checkpoints, with 5.9\,mm mean and 8.1\,mm final error. Because $r,B$ were
+fitted to these runs, this is an explanation, not yet a test; E3 is the test.
 
-\textbf{E3: with its own $r,B$, robot~2 returns to the baseline.}
-Before the runs, the twin predicted that robot~2 with the calibrated firmware
+\textbf{E3: control code and twin both adjusted to robot~2.}
+For E3 we changed, for robot~2 only, the two places that hold the wheel
+parameters: the control code now converts each segment into wheel targets with
+$r=16.10$, $B=87.72$\,mm, and the twin uses the same values in its controller
+and its physical model. Before the runs, this twin predicted that robot~2
 would end 3.9\,mm from the start. In three runs the real end pose was 5.4\,mm
 and $+1.4^\circ$ from the start, against 41\,mm and $-21^\circ$ in E2
 (Figure~\ref{fig:e3}); twin and robot differed by 4.9\,mm on average and
@@ -177,7 +190,7 @@ and $+1.4^\circ$ from the start, against 41\,mm and $-21^\circ$ in E2
 3.0\,mm error of the video measurement itself.
 
 \PaperFigure[59mm]{figures/fig5_exp3.pdf}{}{}
-  {E3, robot~2 with its own $r,B$ in firmware and twin. Dashed: designed
+  {E3, robot~2 with its own $r,B$ in control code and twin. Dashed: designed
    path; orange: twin; blue: measured pose at the ten checkpoints of 3 runs,
    arrows: mean heading.}
   {fig:e3}
@@ -193,10 +206,10 @@ end--start: measured distance of the end pose from the start. Mean over runs.}
  & final $e$ & final $\Delta\theta$ & mean $e$ & end--start \\
 Experiment (twin) & mm & & mm & mm \\
 \midrule
-E1 (robot-1 twin) & 5.5 & $+3.6^\circ$ & -- & 4.5 \\
-E2 (robot-1 twin) & 43.5 & $+23.5^\circ$ & 34.9 & 41.2 \\
-E2 (re-identified twin) & 8.1 & $-0.2^\circ$ & 5.9 & 41.2 \\
-E3 (robot-2 twin) & 6.3 & $+1.9^\circ$ & 4.9 & 5.4 \\
+E1 (twin, robot-1 $r,B$) & 5.5 & $+3.6^\circ$ & -- & 4.5 \\
+E2 (twin, robot-2 physical $r,B$) & 8.1 & $-0.2^\circ$ & 5.9 & 41.2 \\
+\quad if twin keeps robot-1 $r,B$ & 43.5 & $+23.5^\circ$ & 34.9 & 41.2 \\
+E3 (twin, robot-2 $r,B$) & 6.3 & $+1.9^\circ$ & 4.9 & 5.4 \\
 \bottomrule
 \end{tabularx}
 \end{minipage}
@@ -223,9 +236,10 @@ do not test timing.
 
 \section{Discussion and conclusion}
 \textbf{The twin does not transfer; its calibration does.} We had expected a
-few millimetres in all three experiments. This held when robot and twin shared
-correct parameters (E1: 5.5\,mm; E3: 6.3\,mm) and failed when robot~2 used
-robot~1's values (E2: 43.5\,mm). The cause is not a sim-to-real effect but a
+few millimetres in all three experiments. This held when control code and twin had the
+robot's own parameters (E1: 5.5\,mm; E3: 6.3\,mm). With robot~1's values in
+the control code, robot~2 ended 41\,mm from the start (E2), and a twin that
+also kept robot~1's values missed it by 43.5\,mm. The cause is not a sim-to-real effect but a
 difference between two nominally identical robots: robot~2's effective wheel
 separation is 5\,\% larger, so every commanded turn is 5.6\,\% short, and its
 wheels are 1.6\,\% smaller. Only an external reference can reveal this, as in
@@ -249,9 +263,10 @@ and from arcs on two surfaces: if the two values differ, the turn error is
 slip rather than geometry.
 
 \textbf{Conclusion.} With its own wheel parameters, each robot ended within
-about 6\,mm of its twin's prediction; with the other robot's parameters the
-error was 43.5\,mm and $23.5^\circ$, and re-identifying $r$ and $B$ from
-external checkpoints removed it. What then remains between robot and twin is
+about 6\,mm of its twin's prediction; with robot~1's parameters in its control code,
+robot~2 ended 41\,mm and $21^\circ$ from the start, and putting its own $r$ and
+$B$, identified from external checkpoints, into control code and twin removed
+this. What then remains between robot and twin is
 near the measurement limit in position, plus two effects that geometry cannot
 give: stalls below the wheel start threshold, and timing.
 

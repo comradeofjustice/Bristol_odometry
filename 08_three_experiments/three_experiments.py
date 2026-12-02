@@ -71,10 +71,11 @@ json.dump(R, open(os.path.join(HERE, "results_three.json"), "w"), indent=1)
 print(json.dumps(R, indent=1))
 
 # ---------------------------------------------------------------- figures
-def base(ax, tw, lab_tw):
+def base(ax, tw, lab_tw, col=None):
+    col = col or C_TWIN
     ax.plot(design[:, 0], design[:, 1], "--", color=C_DES, lw=1.0, label="Designed", zorder=1)
     d = tw[(tw.segment >= 1) & (tw.segment <= 10)]
-    ax.plot(d.x_true_mm, d.y_true_mm, color=C_TWIN, lw=1.2, label=lab_tw, zorder=2)
+    ax.plot(d.x_true_mm, d.y_true_mm, color=col, lw=1.2, label=lab_tw, zorder=2)
     ax.plot(0, 0, "k+", ms=7, mew=1, zorder=5)
     ax.set_aspect("equal"); ax.set_xlabel("x (mm), start heading"); ax.set_ylabel("y (mm)")
     ax.set_xlim(-105, 292); ax.set_ylim(-30, 212); ax.grid(True, lw=0.3, alpha=0.5)
@@ -97,8 +98,8 @@ ins.text(0.03, 0.95, "end (mm)", transform=ins.transAxes, fontsize=5.5, va="top"
 ax.indicate_inset_zoom(ins, edgecolor="0.3", lw=0.6)
 fig.tight_layout(pad=0.3); fig.savefig(os.path.join(HERE, "figures", "fig3_exp1.pdf")); plt.close(fig)
 
-def cp_fig(E, tw, lab_tw, lab_real, fname, labels):
-    fig, ax = plt.subplots(figsize=(3.4, 2.3)); base(ax, tw, lab_tw)
+def cp_fig(E, tw, lab_tw, lab_real, fname, labels, col=None):
+    fig, ax = plt.subplots(figsize=(3.4, 2.3)); base(ax, tw, lab_tw, col)
     ax.scatter(E.real_x_mm, E.real_y_mm, s=7, color=C_REAL, zorder=3, label=lab_real, linewidths=0)
     mth = E.groupby("segment").apply(lambda g: np.degrees(np.arctan2(np.sin(np.radians(g.real_heading_deg)).mean(), np.cos(np.radians(g.real_heading_deg)).mean())))
     mx = E.groupby("segment")[["real_x_mm", "real_y_mm"]].mean()
@@ -109,7 +110,8 @@ def cp_fig(E, tw, lab_tw, lab_real, fname, labels):
     fig.tight_layout(pad=0.3); fig.savefig(fname); plt.close(fig)
 
 lab2 = [("1", (2, -8), [1]), ("2", (4, 3), [2]), ("3,4", (-14, 5), [3]), ("5,6", (5, -7), [5]), ("7", (-3, 6), [7]), ("8,9", (-14, -9), [8]), ("10", (-11, 5), [10])]
-cp_fig(e2, tw_r1, "Twin (robot-1 $r,B$)", "Measured (5 runs)", os.path.join(HERE, "figures", "fig4_exp2.pdf"), lab2)
+# E2: same control code (robot-1 r,B) on a model with robot 2's physical r,B (purple)
+cp_fig(e2, tw_r2, "Twin (robot-2 physical $r,B$)", "Measured (5 runs)", os.path.join(HERE, "figures", "fig4_exp2_r2twin.pdf"), lab2, col="#7b3294")
 lab3 = [("1", (2, -8), [1]), ("2", (4, 3), [2]), ("3,4", (-12, 5), [3]), ("5,6", (5, -6), [5]), ("7", (-3, 6), [7]), ("8,9", (-14, -9), [8]), ("10", (-4, 6), [10])]
 cp_fig(e3, tw_r2c, "Twin (robot-2 $r,B$)", "Measured (3 runs)", os.path.join(HERE, "figures", "fig5_exp3.pdf"), lab3)
 print("figures written")
