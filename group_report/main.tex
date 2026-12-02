@@ -22,9 +22,12 @@ robots are known as the reality gap~[4]. Our task is a closed 10-segment path
 for a Pololu 3Pi+~[1], made of straights, a reversal, two arcs and four
 on-the-spot rotations, which should end on its start pose. In earlier work on
 robot~1 we measured a wheel radius of $r=16.36$\,mm and a wheel separation of
-$B=83.48$\,mm, and built a Python twin that runs the robot's own controller on a
-motor model fitted to its logs; it matched robot~1's encoder counts within
-about 5 counts per segment. Encoder agreement, however, says nothing about the
+$B=83.48$\,mm, and adapted the Digital Twin supplied with the course
+(Processing). We did not write a new simulator: we changed the twin's
+parameters and replaced its controller with the control code that runs on the
+robot. A batch version of the same model and control code (Python), used for
+all numbers here, matched robot~1's encoder counts within about 5 counts per
+segment. Encoder agreement, however, says nothing about the
 \emph{physical} pose: the robot's odometry and the twin both use the
 controller's own $r$ and $B$, so both repeat the commanded path whether or not
 these values are right.
@@ -69,17 +72,19 @@ turning wheel keeps turning down to 14--17.
 \PaperFigure[60mm]{figures/fig2_impl.pdf}{}{}
   {Left: per-segment controller; blue boxes are the robot-2 additions. $p$:
    fraction of the wheel targets completed; $T_{\max}$: larger wheel target
-   (counts); $u$: PWM. Right: the Python twin; blue boxes are the model
-   options used for robot~2.}
+   (counts); $u$: PWM. Right: the batch version of the twin; blue boxes are
+   the options used for robot~2.}
   {fig:implementation}
 
-The twin simulates the same controller on a motor model updated every 1\,ms:
-per-wheel gains above one deadband (14.1--14.9 PWM), a 5\,ms lag and a 20\,ms
-right-wheel delay. It outputs two poses: the odometry the controller computes
-and the \emph{true} pose, integrated with the physical $r,B$ given to the
-model. For robot~2 the twin adds the start-kick, the pauses, optional
-\emph{stiction} (a stopped wheel moves only above its start threshold) and
-robot-specific $r,B$.
+The twin is the supplied course twin with two kinds of change. Its
+\emph{parameters}: $r$ and $B$ (Table~\ref{tab:variables}) and a motor map
+with per-wheel gains above one deadband (14.1--14.9 PWM), a 5\,ms lag and a
+20\,ms right-wheel delay, all zero or ideal in the supplied version. Its
+\emph{control code}: the same code as on the robot, so every change to the
+controller is made in both. The twin outputs the odometry the controller
+computes and the \emph{true} pose, integrated with the physical $r,B$. For
+robot~2 the batch version adds the start-kick, the pauses and optional
+\emph{stiction} (a stopped wheel moves only above its start threshold).
 
 \section{Experimental method}
 \begin{minipage}{\linewidth}
@@ -302,7 +307,10 @@ Start-kick in \texttt{driveSegment} (\texttt{KICK\_PWM\_*},
 $r$, $B$ constants at the top of each sketch.
 
 \smallskip\textbf{Simulation configuration.}
-Base twin \texttt{05\_path\_reproduction/twin/twin.py} (model
+Adapted course twin (Processing)
+\texttt{05\_path\_reproduction/DigitalTwin\_PathReproduction/} (parameters and
+path in \texttt{PathPlan.pde}, control code in \texttt{Controller.pde}); batch
+version \texttt{05\_path\_reproduction/twin/twin.py} (model
 \texttt{refit\_t6} for E1); robot-2 extension
 \texttt{07\_robot2/analysis/twin\_robot2.py} (stiction, start-kick, pauses,
 $r$, $B$); predictions \texttt{analysis/twin\_predict.py} $\rightarrow$
