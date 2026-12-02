@@ -214,24 +214,37 @@ for text, (x, y) in {"1": (200, -22), "2": (200, 172), "3,4": (118, 142), "5,6":
 ax.legend(loc="upper left", bbox_to_anchor=(0.0, -0.22), ncol=2, columnspacing=1.0, handlelength=1.6)
 save(fig, "fig4_robot2")
 
-# Figure: sigma and e at the checkpoints
-fig, axs = plt.subplots(1, 2, figsize=(3.5, 1.9), sharey=True)
+# Figure: sigma and e at the checkpoints, distance (top) and heading (bottom)
+fig, axs = plt.subplots(2, 2, figsize=(3.5, 3.3), sharex=True, sharey="row")
 k = np.arange(1, 11)
-for ax, r, c, title in ((axs[0], 1, C1, "Robot 1 (5 runs)"), (axs[1], 2, C2, "Robot 2 (3 runs)")):
+
+
+def bars(ax, grp, dx, fmt, colour, label):
+    mean = grp.mean()
+    ax.errorbar(mean.index + dx, mean, yerr=[mean - grp.min(), grp.max() - mean], fmt=fmt,
+                ms=2.8, lw=0.9, color=colour, capsize=1.5, elinewidth=0.7, label=label)
+
+
+for col, (r, c, title) in enumerate(((1, C1, "Robot 1 (5 runs)"), (2, C2, "Robot 2 (3 runs)"))):
     d = D[D.robot == r]
-    gs = d.groupby("checkpoint").sig_mm
-    ax.errorbar(k - 0.14, gs.mean(), yerr=[gs.mean() - gs.min(), gs.max() - gs.mean()], fmt="s-",
-                ms=2.5, lw=0.9, color=c, capsize=1.5, elinewidth=0.7, label=r"$\sigma$ (motor model)")
-    ge = d[d.e_mm.notna()].groupby("checkpoint").e_mm
-    ax.errorbar(ge.mean().index + 0.14, ge.mean(), yerr=[ge.mean() - ge.min(), ge.max() - ge.mean()],
-                fmt="o-" if r == 2 else "o", ms=3, lw=0.9, color=CM, capsize=1.5, elinewidth=0.7,
-                label="$e$ (odometry)")
-    ax.set_title(title, loc="left")
-    ax.set_xticks(k)
-    ax.set_xlabel("checkpoint")
-    ax.set_ylim(0, 14)
-    ax.legend(loc="upper left", handlelength=1.4, borderpad=0.1)
-axs[0].set_ylabel("distance (mm)")
-fig.subplots_adjust(wspace=0.08)
+    m = d[d.e_mm.notna()]
+    line = "-" if r == 2 else ""
+    top, bot = axs[0, col], axs[1, col]
+    bars(top, d.groupby("checkpoint").sig_mm, -0.14, "s-", c, r"$\sigma$ (motor model)")
+    bars(top, m.groupby("checkpoint").e_mm, 0.14, "o" + line, CM, "$e$ (odometry)")
+    top.set_title(title, loc="left")
+    top.set_ylim(0, 14)
+    top.legend(loc="upper left", handlelength=1.4, borderpad=0.1)
+    bot.axhline(0, color="0.6", lw=0.6)
+    bars(bot, d.groupby("checkpoint").sig_th, -0.14, "s-", c, r"$\sigma_\theta$")
+    bars(bot, m.groupby("checkpoint").e_th, 0.14, "o" + line, CM, r"$e_\theta$")
+    bot.set_ylim(-6, 4)
+    bot.set_xticks(k)
+    bot.set_xlabel("checkpoint")
+    bot.legend(loc="lower left", handlelength=1.4, borderpad=0.1, ncol=2, columnspacing=0.8)
+axs[0, 0].set_ylabel("distance (mm)")
+axs[1, 0].set_ylabel("heading error (°)")
+fig.align_ylabels(axs[:, 0])
+fig.subplots_adjust(wspace=0.08, hspace=0.12)
 save(fig, "fig5_sigma_e")
 print("figures written to", FIG.name)
