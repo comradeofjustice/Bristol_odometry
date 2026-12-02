@@ -296,8 +296,10 @@ mainly by the few counts of overshoot, and a difference in heading is carried
 through all later segments by Eq.~(\ref{eq:odo}). The heading errors show
 this directly: on robot~1 $\sigma_\theta$ grows from $-0.9^\circ$ to
 $-3.4^\circ$ along the path (Table~\ref{tab:r1}), and $1^\circ$ of heading
-error moves the end of a 100\,mm segment by 1.7\,mm. $\sigma$ and $e$ are
-vectors and do not add in length: on robot~1 they partly cancel, so the total
+error moves the end of a 100\,mm segment by 1.7\,mm. The two robots differ in what $\sigma$ is made of. On robot~1 the mean
+$\sigma$ vector at the end of the path is only 1.6\,mm long while single runs
+reach 1.6--9.3\,mm; on robot~2 it is 4.0\,mm with runs at 4.6--5.9\,mm.
+$\sigma$ and $e$ are vectors and do not add in length: on robot~1 they partly cancel, so the total
 (4.2\,mm) is not larger than either part.
 
 \textbf{Limitations.} Robot~1 has one measured pose per run, read by hand, so
@@ -311,31 +313,38 @@ other. The split of $e$ into $r,B$ residual and slip rests on repeatability
 only; we did not measure slip directly.
 
 \section{Conclusion}
-Writing twin and robot as $P_{\text{twin}}=g(n^{tw})$ and
-$P_{\text{real}}=g(n^{ac})+e$ separates the reality gap into a motor-model
-error, read from logs alone, and an odometry error, which needs an external
-measurement. With its own $r$ and $B$, each robot ended within 6\,mm of its
-twin, but the main cause of the remaining gap differs between the robots.
+\textbf{The gap has two parts that are seen in different ways.} The
+motor-model error is visible in the logs of every run. The odometry error is
+invisible to both robot and twin, because both hold the same encoder-based
+belief about the pose; only an external measurement shows it. A twin can
+therefore reproduce a robot's logs and still be wrong about where the robot
+is, and agreement of logs alone does not validate a twin.
 
-\textbf{Robot 1: both causes.} In position the two errors are equal at the
-end of the path (4.2\,mm motor model, 4.7\,mm odometry). The odometry error
-is mostly systematic: 3.7\,mm of it repeats, as a stop about 3\,mm short in
-$x$, which points to a residual in the calibration rather than to slip. In
-heading the motor model is the main cause, $-3.4^\circ$ of the $-4.1^\circ$
-to the twin; it builds up in the turns, and the twin's right wheel differs
-most from the real one (6.0 counts, against 2.9 on the left).
+\textbf{Accuracy is decided in the turns.} The controller closes the loop on
+counts, not on pose. Robot and twin agree to 3--6 counts, 1--2\,mm of wheel
+travel, yet their poses differ by 4--6\,mm: a count difference between the
+wheels becomes a heading error, and every later segment carries it on
+($1^\circ$ is 1.7\,mm per 100\,mm). Both errors therefore start near zero and
+grow with each turn.
 
-\textbf{Robot 2: the motor model.} The odometry error (1.7\,mm, under
-$1^\circ$) is below what the video can resolve; this fits the way its $r$
-and $B$ were obtained, from external pose measurements. The gap to the twin
-(5.1\,mm) is therefore motor-model error (4.3\,mm). A likely reason is that
-its twin keeps the motor gains fitted to robot~1 and changes only the wheel
-geometry and the start thresholds.
+\textbf{Robot 1: an unbiased twin of a variable robot.} The twin was fitted
+to this robot and is nearly unbiased (1.6\,mm), but single runs differ from it
+by up to 9.3\,mm: what remains is run-to-run variation, which a deterministic
+twin cannot reproduce. In heading the motor model still causes $-3.4^\circ$
+of the $-4.1^\circ$ gap. The odometry error (4.7\,mm) is as large, and
+3.7\,mm of it repeats, which points to a calibration residual, not to slip.
+
+\textbf{Robot 2: correct geometry, biased motor model.} With $r$ and $B$
+identified against external pose measurements, the odometry error (1.7\,mm,
+under $1^\circ$) is below what we can measure: the geometry is solved. The
+gap is a repeatable bias of the motor model (4.0\,mm). Its twin keeps the
+motor gains fitted to robot~1, so this is the likely cause: a twin does not
+transfer between robots of the same model by changing $r$ and $B$ alone.
 
 \textbf{Next steps.} Contrary to our expectation, the motor-model error was
-not the smaller part on either robot. The twin should next get a motor map
-fitted to each robot, above all in turns; the next experiment is to measure
-robot~1 at the ten checkpoints, to see where its odometry error arises.
+not the smaller part on either robot. The twin needs a motor map fitted to
+each robot from turning data and a model of run-to-run variation; robot~1
+should be measured at the ten checkpoints to locate its odometry error.
 
 \section*{Evidence and sources}
 {\raggedright\sloppy
