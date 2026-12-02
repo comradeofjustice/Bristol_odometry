@@ -127,18 +127,11 @@ same checkpoints. A 3\,s pause after every segment gives a stationary pose.
 A start-kick raises the PWM of a commanded wheel that shows no encoder change
 for 150\,ms to its start threshold plus 3, because a stopped wheel of robot~2
 starts only at 27--39 PWM. The robot ran on four A4 sheets taped to the floor
-and was filmed from above (Figure~\ref{fig:setup}); the pose in each pause was
+and was filmed from above; the pose in each pause was
 taken from the video, in which the robot top is matched in every frame.
 Against pencil marks at the tyre edges this video measurement differs by
 3.0\,mm on average (5.2\,mm max) and has a heading resolution of 1$^\circ$.
 Three runs give 30 measured poses.
-
-\PaperFigure[46mm]{figures/fig1_setup.pdf}{}{}
-  {Robot~2. (a) Start pose on four A4 sheets, filmed from above; red arrows:
-   start frame. (b) Pencil marks at the tyre edges at the ten checkpoints of
-   one run (sheet rectified), used to check the video measurement; blue dots:
-   axle centres.}
-  {fig:setup}
 
 \PaperFigure[58mm]{figures/fig4_robot2.pdf}{}{}
   {Robot~2. Dashed: designed path; purple: twin; grey: odometry of the three
@@ -270,7 +263,7 @@ and \texttt{twin\_runs/e3\_robot2.csv} (robot~2).
 measured poses and computes $\sigma$ and $e$ for every run and checkpoint
 ($\rightarrow$ \texttt{results/sigma\_e\_checkpoints.csv},
 \texttt{sigma\_e\_summary.csv}, \texttt{numbers.txt}), Table~1 and
-Figures 1, 3 and 4 (\texttt{figures/}).\par}
+Figures 1, 2 and 3 (\texttt{figures/}).\par}
 
 \section*{References}
 \small \raggedright
