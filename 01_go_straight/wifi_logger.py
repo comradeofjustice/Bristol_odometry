@@ -14,7 +14,7 @@
 4. Ctrl+C when you have finished all trials.
 
 Files are saved in the "logs" folder NEXT TO THIS SCRIPT
-(robot system/logs/), whatever folder the terminal is in.
+(Go_Straight/logs/), whatever folder the terminal is in.
 CSV columns: run,time_ms,left_pwm,right_pwm,left_counts,right_counts,diff
 '#' status lines (countdown, START, MOTORS_OFF, STOP, link drops) go to
 logs/session_<date>_<time>_events.txt, so each CSV stays clean.

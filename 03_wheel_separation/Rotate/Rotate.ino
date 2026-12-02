@@ -57,7 +57,7 @@
 RobotWifiAP_c server(WIFI_SSID, WIFI_PASSWORD, 80);   // TCP port 80
 
 // ======================= EXPERIMENT SETTING ==============================
-const float TARGET_ANGLE_DEG = 90.0f;   // + anticlockwise, - clockwise
+const float TARGET_ANGLE_DEG = -270.0f;   // + anticlockwise, - clockwise
 // =========================================================================
 
 // ------------------------- settings you can tune -------------------------
