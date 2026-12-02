@@ -242,7 +242,9 @@ $0.4^\circ$ on average and $2.0^\circ$ at most.
 This is below the 3.0\,mm accuracy of the video measurement, so for robot~2
 we cannot distinguish $e$ from zero. The motor-model error is larger and, as
 on robot~1, grows along the path; counts differ by 4.2 (left) and 2.8 (right)
-on average. The three runs ended 5.4\,mm from the start on average.
+on average. In heading both parts are small, $\sigma_\theta=+0.3^\circ$ and $e_\theta=-0.4^\circ$ on
+average, within the $1^\circ$ resolution of the video. The three runs ended
+5.4\,mm from the start on average.
 
 \begin{minipage}{\linewidth}
 \captionof{table}{Robot~2, every checkpoint (mm). \textbf{Each value is the
@@ -293,7 +295,10 @@ the one incomplete trial.
 first straight and accumulates with each turn (Figure~\ref{fig:split}): the
 controller stops every segment on its count target, so twin and robot differ
 mainly by the few counts of overshoot, and a difference in heading is carried
-through all later segments by Eq.~(\ref{eq:odo}). $\sigma$ and $e$ are
+through all later segments by Eq.~(\ref{eq:odo}). The heading errors show
+this directly: on robot~1 $\sigma_\theta$ grows from $-0.9^\circ$ to
+$-3.4^\circ$ along the path (Table~\ref{tab:r1}), and $1^\circ$ of heading
+error moves the end of a 100\,mm segment by 1.7\,mm. $\sigma$ and $e$ are
 vectors and do not add in length: on robot~1 they partly cancel, so the total
 (4.2\,mm) is not larger than either part.
 
@@ -316,6 +321,9 @@ almost all of this is motor-model error: the odometry agrees with the measured p
 to 1.7\,mm, below what we can measure, while the twin's wheels are
 4.3\,mm away. On robot~1 the two parts are equal at the end of the path
 (4.2 and 4.7\,mm), and the odometry error has a repeating part of 3.7\,mm.
+In heading the picture is clearer: of the $-4.1^\circ$ between robot~1 and
+its twin, $-3.4^\circ$ is motor-model error and $-0.7^\circ$ odometry
+error, and on robot~2 both are below $1^\circ$ on average.
 Contrary to our expectation, the motor-model error was not the smaller part. The
 next step for the twin is therefore its motor model in turns,
 not the wheel geometry; the next experiment is to measure robot~1 at the ten
