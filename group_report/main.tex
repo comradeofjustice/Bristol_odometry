@@ -316,18 +316,24 @@ only; we did not measure slip directly.
 Writing twin and robot as $P_{\text{twin}}=g(n^{tw})$ and
 $P_{\text{real}}=g(n^{ac})+e$ separates the reality gap into a part that can
 be read from logs alone and a part that needs an external measurement. With
-its own $r$ and $B$, each robot ended within 6\,mm of its twin. On robot~2
-almost all of this is motor-model error: the odometry agrees with the measured pose
-to 1.7\,mm, below what we can measure, while the twin's wheels are
-4.3\,mm away. On robot~1 the two parts are equal at the end of the path
-(4.2 and 4.7\,mm), and the odometry error has a repeating part of 3.7\,mm.
-In heading the picture is clearer: of the $-4.1^\circ$ between robot~1 and
-its twin, $-3.4^\circ$ is motor-model error and $-0.7^\circ$ odometry
-error, and on robot~2 both are below $1^\circ$ on average.
-Contrary to our expectation, the motor-model error was not the smaller part. The
-next step for the twin is therefore its motor model in turns,
-not the wheel geometry; the next experiment is to measure robot~1 at the ten
-checkpoints, to see where along the path its odometry error arises.
+its own $r$ and $B$, each robot ended within 6\,mm of its twin.
+
+\textbf{Robot 1.} In position the two parts are equal at the end of the path:
+4.2\,mm motor-model error and 4.7\,mm odometry error, of which 3.7\,mm
+repeats in every run. In heading the motor-model error dominates: of the
+$-4.1^\circ$ between robot~1 and its twin, $-3.4^\circ$ is motor-model error
+and $-0.7^\circ$ odometry error.
+
+\textbf{Robot 2.} Almost all of the gap is motor-model error: the twin's
+wheels are 4.3\,mm away, while the odometry agrees with the measured pose to
+1.7\,mm, below what we can measure. In heading both parts are below
+$1^\circ$ on average.
+
+\textbf{Next steps.} Contrary to our expectation, the motor-model error was
+not the smaller part on either robot. The next step for the twin is therefore
+its motor model in turns, not the wheel geometry; the next experiment is to
+measure robot~1 at the ten checkpoints, to see where along the path its
+odometry error arises.
 
 \section*{Evidence and sources}
 {\raggedright\sloppy
