@@ -115,9 +115,8 @@ earlier fit; Section~\ref{sec:data} tests what that costs.
 
 \section{Robot 1: end pose only}\label{sec:r1}
 \textbf{Method.} Robot~1 ran the path six times on battery power from marks at
-the start pose; each run was stored on the robot and downloaded afterwards.
-The offset of the axle centre from the start mark and the heading were then
-read with a ruler and protractor (resolution 1\,mm, 1$^\circ$; $x$ = start
+the start pose, logging to its own memory. The offset of the axle centre from
+the start mark and the heading were then read with a ruler and protractor (resolution 1\,mm, 1$^\circ$; $x$ = start
 heading, $y$ = left, angles anticlockwise). One trial stopped in a rotation
 and did not finish; it has no end measurement and is excluded, leaving five
 runs. The twin is deterministic and was run once.
@@ -154,7 +153,7 @@ The repeating part and the spread of $e$ over the $N$ runs are
 with $s_x,s_y$ the standard deviations of $e_x,e_y$. $\sigma$ is computed at
 all ten checkpoints, $e$ and M$-$T only where a pose was measured.
 
-\PaperFigure[39mm]{figures/fig3_robot1.pdf}{}{}
+\PaperFigure[37mm]{figures/fig3_robot1.pdf}{}{}
   {Robot~1. Dashed: designed path; blue: twin; grey: odometry of the five real
    runs. Inset: end of the path with the twin, odometry and measured end
    poses (arrows: heading).}
@@ -230,7 +229,7 @@ differs by 3.0\,mm on average (5.2\,mm max) and resolves 1$^\circ$.
    dashed: designed path.}
   {fig:setup}
 
-\PaperFigure[39mm]{figures/fig4_robot2.pdf}{}{}
+\PaperFigure[37mm]{figures/fig4_robot2.pdf}{}{}
   {Robot~2. Dashed: designed path; purple: twin; grey: odometry of the three
    real runs; orange: measured pose at the ten checkpoints (arrows: heading).
    Checkpoints 3,4 / 5,6 / 8,9 are rotations on the spot.}
@@ -277,7 +276,7 @@ columns of the two logs at the last sample of each segment; re-integrating
 the logged counts with Eq.~(\ref{eq:odo}) reproduces them to 0.5\,mm. No
 measured value was altered or removed apart from the one incomplete trial.
 
-\PaperFigure[72mm]{figures/fig5_sigma_e.pdf}{}{}
+\PaperFigure[68mm]{figures/fig5_sigma_e.pdf}{}{}
   {Motor-model and odometry error at the ten checkpoints. Top: distances
    $\sigma$, $e$; bottom: heading errors $\sigma_\theta$, $e_\theta$. Mean
    over runs, bars: smallest to largest run. Dashed: $\sigma$ of robot~2
@@ -370,20 +369,19 @@ video accuracy \texttt{checkpoints/}; $r,B$ \texttt{analysis/reint.py}.
 \texttt{e3\_robot2.csv}, \texttt{e3\_robot2\_fit.csv}.
 \textbf{Analysis:} \texttt{08\_sigma\_e/sigma\_e.py} (Tables 2--3, Figures 1, 3, 4,
 \texttt{results/}); \texttt{fit\_robot2\_motor.py} (gain test).
-\textbf{AI use:} a generative AI assistant (Claude) helped to write the
-firmware, twin changes and analysis code and to draft and edit this report;
-the experiments and measurements were made by the authors.\par}
+\textbf{AI use:} a generative AI assistant (Claude) helped with the code
+and with drafting and editing; experiments and measurements are the authors'.\par}
 
 \section*{References}
 {\footnotesize\raggedright
 [1] M.~Grieves, J.~Vickers, ``Digital twin: Mitigating unpredictable,
 undesirable emergent behavior in complex systems,'' in
 \emph{Transdisciplinary Perspectives on Complex Systems}, Springer, 2017,
-pp.~85--113.
+pp.~85--113.\\[1pt]
 [2] N.~Jakobi, P.~Husbands, I.~Harvey, ``Noise and the reality gap,'' in
 \emph{Advances in Artificial Life (ECAL 1995)}, LNCS 929, Springer,
-pp.~704--720.
-[3] Pololu, \emph{3pi+ 32U4 Robot User's Guide}, pololu.com/docs/0J83.
+pp.~704--720.\\[1pt]
+[3] Pololu, \emph{3pi+ 32U4 Robot User's Guide}, pololu.com/docs/0J83.\\[1pt]
 [4] J.~Borenstein, L.~Feng, ``Measurement and correction of systematic
 odometry errors in mobile robots,'' \emph{IEEE Trans.\ Robotics and
 Automation}, 12(6):869--880, 1996.\par}
