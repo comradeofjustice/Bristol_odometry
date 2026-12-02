@@ -122,7 +122,17 @@ e_i &= \sqrt{e_x^2+e_y^2}, &
 \end{equation}
 $\sigma$ needs no ruler and is computed at the end of each of the ten
 segments; $e$ and M$-$T need $P^{m}$ and are computed at the end of the path,
-the only measured pose. Heading errors are the same differences in $\theta$.
+the only measured pose. The heading errors are the corresponding
+differences of the headings $\theta^{m},\theta^{o},\theta^{t}$, wrapped to
+$\pm180^\circ$:
+\begin{equation}
+\begin{aligned}
+\sigma_\theta&=\theta^{o}-\theta^{t}, \qquad e_\theta=\theta^{m}-\theta^{o},\\
+(\text{M}{-}\text{T})_\theta&=\theta^{m}-\theta^{t}=\sigma_\theta+e_\theta .
+\end{aligned}
+\label{eq:head}
+\end{equation}
+Unlike the distances, they are signed and add exactly.
 The repeating part and the spread of $e$ over the $N$ runs are
 \begin{equation}
 \begin{aligned}
@@ -135,25 +145,28 @@ The repeating part and the spread of $e$ over the $N$ runs are
 with $s_x,s_y$ the standard deviations of $e_x,e_y$: errors in one
 direction add up in $\bar e$, opposite ones cancel and appear in the SD.
 
-\PaperFigure[44mm]{figures/fig3_robot1.pdf}{}{}
+\PaperFigure[48mm]{figures/fig3_robot1.pdf}{}{}
   {Robot~1. Dashed: designed path; blue: twin; grey: odometry of the five real
    runs. Inset: end of the path with the twin end pose, the odometry end poses
    and the measured end poses (arrows: heading).}
   {fig:r1}
 
 \textbf{Result.} The runs ended 4.5\,mm from the start on average
-(Figure~\ref{fig:r1}, Table~\ref{tab:r1}). In four of the five runs
-robot~1 stopped about 3\,mm short of where its odometry placed it
-($e_x<0$); the spread of $e$ between runs is 2.2\,mm in $x$ and 2.9\,mm in
-$y$, and its heading part is $-0.7\pm1.9^\circ$. The motor-model error grew
-along the path (lower part of the table) and ended at $-3.4^\circ$ in
-heading; real and twin counts differed by 2.9 (left) and 6.0 (right) counts on
-average, at 0.29\,mm per count. The two parts are of equal size.
+(Figure~\ref{fig:r1}, Table~\ref{tab:r1}). In four of the five runs robot~1
+stopped about 3\,mm short of where its odometry placed it ($e_x<0$); the
+spread of $e$ between runs is 2.2\,mm in $x$ and 2.9\,mm in $y$. The
+motor-model error grew along the path (lower part of the table); real and
+twin counts differed by 2.9 (left) and 6.0 (right) counts on average, at
+0.29\,mm per count. In position the two parts are of equal size. In heading
+they are not: of the $-4.1^\circ$ between measured pose and twin,
+$-3.4^\circ$ is motor-model error and only $-0.7\pm1.9^\circ$ is odometry
+error.
 
 \begin{minipage}{\linewidth}
 \captionof{table}{Robot~1, all five runs (mm). Top: end of the path.
 Measured: end pose $(x,y)$, heading; $\sigma$, $e_x,e_y$, $e$ and M$-$T as
-in Eq.~(\ref{eq:calc}). Bottom: $\sigma$ at each
+in Eq.~(\ref{eq:calc}). Middle: heading errors at the end of the path
+(Eq.~\ref{eq:head}). Bottom: $\sigma$ and $\sigma_\theta$ at each
 checkpoint, \textbf{mean of the five runs}.}
 \label{tab:r1}
 \footnotesize\setlength{\tabcolsep}{2.5pt}
@@ -173,11 +186,24 @@ Run & Measured & $\sigma$ & $e_x,\,e_y$ & $e$ & M$-$T \\
 
 \vspace{3pt}
 \setlength{\tabcolsep}{2.2pt}
+\begin{tabularx}{\linewidth}{@{}l*{5}{>{\centering\arraybackslash}X}c@{}}
+\toprule
+Run & 1 & 2 & 3 & 4 & 5 & \textbf{Mean} \\
+\midrule
+$\sigma_\theta$ ($^\circ$) & $-2.6$ & $-4.7$ & $-1.4$ & $-4.3$ & $-4.1$ & $\mathbf{-3.4}$ \\
+$e_\theta$ ($^\circ$) & $-2.9$ & $+0.2$ & $-2.1$ & $+1.8$ & $-0.4$ & $\mathbf{-0.7}$ \\
+(M$-$T)$_\theta$ ($^\circ$) & $-5.5$ & $-4.5$ & $-3.5$ & $-2.5$ & $-4.5$ & $\mathbf{-4.1}$ \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3pt}
+\scriptsize\setlength{\tabcolsep}{1pt}
 \begin{tabularx}{\linewidth}{@{}l*{10}{>{\centering\arraybackslash}X}c@{}}
 \toprule
-Checkpoint & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & \textbf{Mean} \\
+Checkp. & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & \textbf{Mean} \\
 \midrule
 $\sigma$ & 0.4 & 3.1 & 3.5 & 3.6 & 2.7 & 2.8 & 4.4 & 5.6 & 5.6 & 4.2 & \textbf{3.6} \\
+$\sigma_\theta$ ($^\circ$) & $-0.9$ & $-0.7$ & $-1.1$ & $-0.9$ & $-0.7$ & $-0.9$ & $-1.6$ & $-2.1$ & $-2.7$ & $-3.4$ & $\mathbf{-1.5}$ \\
 \bottomrule
 \end{tabularx}
 \end{minipage}
@@ -196,14 +222,14 @@ taken from the video, in which the robot top is matched in every frame.
 Against pencil marks at the tyre edges this video measurement differs by
 3.0\,mm on average (5.2\,mm max) and has a heading resolution of 1$^\circ$.
 
-\PaperFigure[34mm]{figures/fig2_setup.pdf}{}{}
+\PaperFigure[39mm]{figures/fig2_setup.pdf}{}{}
   {Robot~2 at the start pose on four A4 sheets (594\,$\times$\,420\,mm): one
    frame of the overhead video, turned so that $x$ points to the right as in
    Figure~\ref{fig:r2}. Red arrows: start frame (100\,mm long); dashed:
    designed path.}
   {fig:setup}
 
-\PaperFigure[44mm]{figures/fig4_robot2.pdf}{}{}
+\PaperFigure[48mm]{figures/fig4_robot2.pdf}{}{}
   {Robot~2. Dashed: designed path; purple: twin; grey: odometry of the three
    real runs; orange: measured pose at the ten checkpoints (arrows: heading).
    Checkpoints 3,4 / 5,6 / 8,9 are rotations on the spot.}
@@ -211,7 +237,8 @@ Against pencil marks at the tyre edges this video measurement differs by
 
 \textbf{Result.} The measured poses lie on the odometry of their own run
 (Figure~\ref{fig:r2}, Table~\ref{tab:r2}): over the 30 poses the odometry
-error is 1.7\,mm on average, 3.0\,mm at most and at most $1^\circ$ in heading.
+error is 1.7\,mm on average and 3.0\,mm at most; in heading it is
+$0.4^\circ$ on average and $2.0^\circ$ at most.
 This is below the 3.0\,mm accuracy of the video measurement, so for robot~2
 we cannot distinguish $e$ from zero. The motor-model error is larger and, as
 on robot~1, grows along the path; counts differ by 4.2 (left) and 2.8 (right)
@@ -221,25 +248,26 @@ on average. The three runs ended 5.4\,mm from the start on average.
 \captionof{table}{Robot~2, every checkpoint (mm). \textbf{Each value is the
 mean of the three runs.}
 $\sigma$, $e$ and M$-$T as in Eq.~(\ref{eq:calc}); $\lVert\bar e\rVert$
-and SD as in Eq.~(\ref{eq:split2}).}
+and SD as in Eq.~(\ref{eq:split2}); $\sigma_\theta$, $e_\theta$ ($^\circ$)
+as in Eq.~(\ref{eq:head}).}
 \label{tab:r2}
 \footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xccccc@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xccccccc@{}}
 \toprule
-Checkpoint & $\sigma$ & $e$ & $\lVert\bar e\rVert$ & SD & M$-$T \\
+Checkpoint & $\sigma$ & $e$ & $\lVert\bar e\rVert$ & SD & M$-$T & $\sigma_\theta$ & $e_\theta$ \\
 \midrule
-1 (straight) & 0.8 & 1.3 & 0.6 & 1.5 & 1.3 \\
-2 (arc) & 2.7 & 1.7 & 1.1 & 1.8 & 2.8 \\
-3 (straight) & 3.5 & 1.8 & 1.5 & 1.5 & 3.4 \\
-4 (rotation) & 3.5 & 1.0 & 0.3 & 1.2 & 3.8 \\
-5 (reverse) & 5.1 & 1.1 & 1.0 & 1.0 & 5.9 \\
-6 (rotation) & 4.5 & 2.0 & 1.9 & 1.3 & 4.8 \\
-7 (straight) & 5.5 & 1.6 & 1.6 & 1.0 & 6.7 \\
-8 (arc) & 5.9 & 2.3 & 2.3 & 0.7 & 7.8 \\
-9 (rotation) & 6.3 & 2.7 & 2.7 & 0.5 & 8.6 \\
-10 (straight) & 5.1 & 1.1 & 1.0 & 0.6 & 5.8 \\
+1 (straight) & 0.8 & 1.3 & 0.6 & 1.5 & 1.3 & $+0.2$ & $\phantom{-}0.0$ \\
+2 (arc) & 2.7 & 1.7 & 1.1 & 1.8 & 2.8 & $+0.6$ & $\phantom{-}0.0$ \\
+3 (straight) & 3.5 & 1.8 & 1.5 & 1.5 & 3.4 & $+0.1$ & $+0.2$ \\
+4 (rotation) & 3.5 & 1.0 & 0.3 & 1.2 & 3.8 & $-0.5$ & $-1.3$ \\
+5 (reverse) & 5.1 & 1.1 & 1.0 & 1.0 & 5.9 & $-0.4$ & $-1.0$ \\
+6 (rotation) & 4.5 & 2.0 & 1.9 & 1.3 & 4.8 & $+0.2$ & $-0.4$ \\
+7 (straight) & 5.5 & 1.6 & 1.6 & 1.0 & 6.7 & $-0.2$ & $-0.3$ \\
+8 (arc) & 5.9 & 2.3 & 2.3 & 0.7 & 7.8 & $+0.8$ & $\phantom{-}0.0$ \\
+9 (rotation) & 6.3 & 2.7 & 2.7 & 0.5 & 8.6 & $+1.0$ & $\phantom{-}0.0$ \\
+10 (straight) & 5.1 & 1.1 & 1.0 & 0.6 & 5.8 & $+0.8$ & $-1.0$ \\
 \midrule
-\textbf{Mean} & \textbf{4.3} & \textbf{1.7} & \textbf{1.4} & \textbf{1.1} & \textbf{5.1} \\
+\textbf{Mean} & \textbf{4.3} & \textbf{1.7} & \textbf{1.4} & \textbf{1.1} & \textbf{5.1} & $\mathbf{+0.3}$ & $\mathbf{-0.4}$ \\
 \bottomrule
 \end{tabularx}
 \end{minipage}
@@ -255,30 +283,11 @@ $g(n^{ac})$. The repeating part and the spread of $e$ follow
 Eq.~(\ref{eq:split2}). No measured value was altered or removed apart from
 the one incomplete trial.
 
-\PaperFigure[39mm]{figures/fig5_sigma_e.pdf}{}{}
+\PaperFigure[46mm]{figures/fig5_sigma_e.pdf}{}{}
   {Motor-model error $\sigma$ and odometry error $e$ at the ten checkpoints: mean
    over runs, bars from the smallest to the largest run. Robot~1 has a
    measured pose, and so an $e$, only at checkpoint~10.}
   {fig:split}
-
-\begin{minipage}{\linewidth}
-\captionof{table}{The two parts of the gap between robot and twin (mm, mean
-over runs). $\sigma$: all ten checkpoints. $e$ and measured $-$ twin: the
-measured poses (robot~1: end pose; robot~2: 30 poses).}
-\label{tab:split}
-\small\setlength{\tabcolsep}{4pt}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcc@{}}
-\toprule
- & Robot 1 (5 runs) & Robot 2 (3 runs) \\
-\midrule
-$\sigma$, mean (max) & 3.6 (12.7) & 4.3 (8.7) \\
-$e$, mean (max) & 4.7 (5.6) & 1.7 (3.0) \\
-\quad repeating part $\lVert\bar e\rVert$ & 3.7 & 1.4 \\
-\quad spread (SD) & 3.6 & 1.1 \\
-Measured $-$ twin, mean (max) & 4.2 (6.9) & 5.1 (10.8) \\
-\bottomrule
-\end{tabularx}
-\end{minipage}
 
 \textbf{What the split shows.} On both robots $\sigma$ is near zero after the
 first straight and accumulates with each turn (Figure~\ref{fig:split}): the
@@ -293,7 +302,8 @@ its $e$ is known only at the end of the path and its 3.7\,mm mean is close to
 the reading resolution. Robot~2 has three runs, and its $e$ is below the
 accuracy of the video. The two robots were run on different days, on
 different surfaces and with different firmware options (pauses, start-kick),
-so the table compares the two parts within a robot, not the robots with each
+so Tables~\ref{tab:r1} and~\ref{tab:r2} compare the two parts within a robot,
+not the robots with each
 other. The split of $e$ into $r,B$ residual and slip rests on repeatability
 only; we did not measure slip directly.
 
@@ -345,7 +355,7 @@ The course Processing twin, adapted:
 
 \smallskip\textbf{Analysis and figures.}
 \texttt{09\_sigma\_e/sigma\_e.py} computes $\sigma$ and $e$ for every run
-and checkpoint ($\rightarrow$ \texttt{results/}), Tables 1--3 and Figures 1,
+and checkpoint ($\rightarrow$ \texttt{results/}), Tables 1--2 and Figures 1,
 3, 4; \texttt{fig\_setup.py} draws Figure~2.\par}
 
 \section*{References}
