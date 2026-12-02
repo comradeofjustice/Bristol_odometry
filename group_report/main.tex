@@ -16,9 +16,9 @@ Separating twin error and odometry error on two 3Pi+ robots}
 \raggedcolumns
 
 \section{Introduction}
-A Digital Twin~[3] is useful only if it predicts what the physical robot does;
+A Digital Twin~[1] is useful only if it predicts what the physical robot does;
 the difference between a simulated and a real robot is known as the reality
-gap~[4]. Our task is a closed 10-segment path for a Pololu 3Pi+~[1], made of
+gap~[2]. Our task is a closed 10-segment path for a Pololu 3Pi+~[3], made of
 straights, a reversal, two arcs and four on-the-spot rotations, which should
 end on its start pose. We use the Digital Twin supplied with the course
 (Processing). We did not write a new simulator: we changed the twin's
@@ -78,7 +78,7 @@ needs the pose measured on the floor. Over repeated runs we split it further,
 $e=\bar e+\varepsilon$: the mean $\bar e$ repeats in every run (calibration
 residual of $r,B$), the spread $\varepsilon$ does not (slip, placement and
 reading error); these are the systematic and non-systematic odometry errors
-of~[2].
+of~[4].
 
 \textbf{Implementation.} Each segment is converted into left and right wheel
 targets with $r,B$; one 10\,ms controller drives every motion type with a
@@ -230,7 +230,6 @@ next step for the twin is therefore its motor model in turns and its timing,
 not the wheel geometry; the next experiment is to measure robot~1 at the ten
 checkpoints, to see where along the path its odometry error arises.
 
-\newpage
 \section*{Evidence and sources}
 {\raggedright\sloppy
 All paths are in the submitted repository \texttt{Bristol\_odometry}.
@@ -275,16 +274,16 @@ Figures 1, 3 and 4 (\texttt{figures/}).\par}
 
 \section*{References}
 \small \raggedright
-[1] Pololu, \emph{3pi+ 32U4 Robot User's Guide}, pololu.com/docs/0J83.\\
-{}[2] J.~Borenstein and L.~Feng, ``Measurement and correction of systematic
-odometry errors in mobile robots,'' \emph{IEEE Trans.\ Robotics and Automation},
-12(6):869--880, 1996.\\
-{}[3] M.~Grieves and J.~Vickers, ``Digital twin: Mitigating unpredictable,
+[1] M.~Grieves and J.~Vickers, ``Digital twin: Mitigating unpredictable,
 undesirable emergent behavior in complex systems,'' in F.-J.~Kahlen et al.\
 (eds.), \emph{Transdisciplinary Perspectives on Complex Systems}, Springer,
 pp.~85--113, 2017.\\
-{}[4] N.~Jakobi, P.~Husbands and I.~Harvey, ``Noise and the reality gap: The
+{}[2] N.~Jakobi, P.~Husbands and I.~Harvey, ``Noise and the reality gap: The
 use of simulation in evolutionary robotics,'' in \emph{Advances in Artificial
-Life (ECAL 1995)}, LNCS 929, Springer, pp.~704--720, 1995.
+Life (ECAL 1995)}, LNCS 929, Springer, pp.~704--720, 1995.\\
+{}[3] Pololu, \emph{3pi+ 32U4 Robot User's Guide}, pololu.com/docs/0J83.\\
+{}[4] J.~Borenstein and L.~Feng, ``Measurement and correction of systematic
+odometry errors in mobile robots,'' \emph{IEEE Trans.\ Robotics and Automation},
+12(6):869--880, 1996.
 \end{multicols*}
 \end{document}
