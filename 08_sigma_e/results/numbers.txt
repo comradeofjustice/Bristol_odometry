@@ -23,3 +23,10 @@ ROBOT 2: 3 runs
   measured - twin: checkpoint 10 mean 5.8 mm (5.4-6.4), heading -0.2 deg; all measured points mean 5.1 mm, max 10.8 mm
   measured end pose: mean (-3.3, -3.5) mm, distance from start 5.4 mm, heading +1.4 deg
   twin end pose: (+1.5, -3.0) mm, heading +1.6 deg
+
+ROBOT 2, twin with motor gains measured on robot 2 (runs t9-t13) instead of robot-1 values
+  sigma, all checkpoints: mean 4.4 mm (was 4.3), max 6.9 (was 8.7), mean |heading| 0.8 deg (was 0.7)
+  sigma, checkpoint 10: 5.7 mm (was 5.1); mean vector (-4.7, -1.0) = 4.8 mm (was 4.1)
+  per checkpoint (mean): [0.6, 3.0, 3.7, 3.8, 5.3, 4.6, 5.1, 5.9, 6.3, 5.7]
+  count difference real-twin: mean |dn| left 4.1 (was 4.2), right 4.6 (was 2.8)
+  path time: real 54.2 s, twin 52.4 s (was 60.0)

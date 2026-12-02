@@ -1,0 +1,9 @@
+fitting runs t9-t13, held-out runs t16-t18; speed in mm/s, PWM in command units
+left wheel: 209 fitting samples, PWM 22-48, mean speed 68
+  measured on robot 2: k = 3.925, deadband = 10.6   (borrowed from robot 1: k = 3.992, deadband = 14.9)
+  speed error (RMS) on the fitting runs:  measured 4.1, borrowed 16.4
+  speed error (RMS) on the held-out runs: measured 4.7, borrowed 16.9  (135 samples, mean speed 69)
+right wheel: 205 fitting samples, PWM 25-52, mean speed 68
+  measured on robot 2: k = 3.391, deadband = 10.7   (borrowed from robot 1: k = 3.117, deadband = 14.9)
+  speed error (RMS) on the fitting runs:  measured 6.2, borrowed 19.5
+  speed error (RMS) on the held-out runs: measured 6.8, borrowed 21.3  (138 samples, mean speed 69)

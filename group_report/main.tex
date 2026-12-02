@@ -18,41 +18,41 @@ Separating motor-model error and odometry error on two 3Pi+ robots}
 \section{Introduction}
 A Digital Twin~[1] is useful only if it predicts what the physical robot does;
 the difference between a simulated and a real robot is known as the reality
-gap~[2]. Our task is a closed 10-segment path for a Pololu 3Pi+~[3], made of
-straights, a reversal, two arcs and four on-the-spot rotations, which should
-end on its start pose. We use the Digital Twin supplied with the course
-(Processing) and changed only its parameters and its controller, which is
-now the control code that runs on the robot. All twin data and curves in this
-report are output of this Processing sketch.
+gap~[2]. Our task is a closed 10-segment path for a Pololu 3Pi+~[3] that
+should end on its start pose. It is a useful test because it combines every
+motion the robot has (straights, a reversal, two arcs of different radius and
+three on-the-spot rotations), so errors of different origin appear in one run,
+and because a closed path makes any error visible as a distance from the
+start. We use the Digital Twin supplied with the course (Processing) and
+changed only its parameters and its controller, which is now the control code
+that runs on the robot. All twin data and curves in this report are output of
+this Processing sketch.
 
 A single number, ``the robot is $x$\,mm from its twin'', does not say what to
 improve, because a robot's pose is produced in two steps and either can go
-wrong. In the first step a motor command (PWM) becomes wheel rotation; in the
-second, wheel rotation becomes motion of the body over the floor:
+wrong:
 \[
 \text{PWM}\;\xrightarrow{\ \text{motor}\ }\;\text{wheel rotation}
 \;\xrightarrow{\ r,\,B,\ \text{floor contact}\ }\;\text{pose}.
 \]
 A \emph{motor-model error} arises in the first step: for the same control
-code, the twin's wheels turn differently from the real wheels, because the
-twin's motor model is not the real motor. An \emph{odometry error} arises in
-the second step: the wheels turn as counted, but the conversion from wheel
-rotation to pose does not hold, because $r$ or $B$ is wrong or a wheel slips.
-We write the motion of twin and robot as one model
-(Section~\ref{sec:model}) that separates the two, and measure both on two
-robots of the same model. Each robot runs its own wheel radius $r$ and wheel
-separation $B$ in its control code and its twin (Table~\ref{tab:par}).
-Robot~1 was measured at the
-end of the path only (Section~\ref{sec:r1}), robot~2 at ten checkpoints
-(Section~\ref{sec:r2}). Because the controller is closed-loop on the
-encoders, we expected the motor-model error to be a few millimetres and the
-odometry error to be the larger part.
+code, the twin's wheels turn differently from the real wheels. An
+\emph{odometry error} arises in the second: the wheels turn as counted, but
+the conversion from wheel rotation to pose does not hold, because the wheel
+radius $r$ or separation $B$ is wrong or a wheel slips. Our question is which
+of the two limits the twin, and so what a twin of this robot most needs to
+model. We separate them with one model (Section~\ref{sec:model}) and measure
+both on two robots of the same type: robot~1 at the end of the path
+(Section~\ref{sec:r1}), robot~2 at ten checkpoints (Section~\ref{sec:r2}).
+Because the controller is closed-loop on the encoders, we expected the
+motor-model error to be a few millimetres and the odometry error to be the
+larger part.
 
 \section{Mathematical model}\label{sec:model}
-\textbf{Odometry map.} Let $n_L(t),n_R(t)$ be the encoder counts of the left
-and right wheel and $N=358.3$ the counts per wheel revolution. Between two
-samples the wheels travel $\Delta s_{L,R}=2\pi r\,\Delta n_{L,R}/N$, and the
-pose $P=(x,y,\theta)$ is updated by
+\textbf{Odometry map.} Let $n_L(t),n_R(t)$ be the encoder counts of the two
+wheels and $N=358.3$ the counts per revolution. Between two samples the
+wheels travel $\Delta s_{L,R}=2\pi r\,\Delta n_{L,R}/N$, and the pose
+$P=(x,y,\theta)$ is updated by
 \begin{equation}
 \begin{aligned}
 d&=\tfrac12(\Delta s_L+\Delta s_R), &\quad \Delta\theta&=(\Delta s_R-\Delta s_L)/B,\\
@@ -60,86 +60,74 @@ x&\leftarrow x+d\cos\theta, &\quad y&\leftarrow y+d\sin\theta .
 \end{aligned}
 \label{eq:odo}
 \end{equation}
-We write the result as $P=g(n;r,B)$. $g$ depends on the whole count series, not only on the final counts.
+We write the result as $P=g(n;r,B)$; it depends on the whole count series.
 
-\textbf{Twin and robot.} The twin runs the control code on a motor model and
-produces counts $n^{tw}$; the robot produces counts $n^{ac}$, which its
-odometry logs. With the same $r,B$ in both,
-\begin{align}
-P_{\text{twin}} &= g(n^{tw}), \label{eq:twin}\\
-P_{\text{real}} &= g(n^{ac}) + e . \label{eq:real}
-\end{align}
-The twin has no slip and uses the same $r,B$ in its physical model, so its
-true pose equals its odometry (to 0.4\,mm in our runs). $e$ is everything the
-encoders cannot see: wheel slip and friction, and any error in $r$ or $B$.
-
-\textbf{Decomposition.} Subtracting (\ref{eq:twin}) from (\ref{eq:real}),
+\textbf{Decomposition.} The twin produces counts $n^{tw}$, the robot counts
+$n^{ac}$. With the same $r,B$ in both,
+$P_{\text{twin}}=g(n^{tw})$ and $P_{\text{real}}=g(n^{ac})+e$, where $e$ is
+everything the encoders cannot see. Subtracting,
 \begin{equation}
 P_{\text{real}}-P_{\text{twin}}
 =\underbrace{g(n^{ac})-g(n^{tw})}_{\sigma\ \text{(motor-model error)}}
 +\underbrace{P_{\text{real}}-g(n^{ac})}_{e\ \text{(odometry error)}} .
 \label{eq:split}
 \end{equation}
-$\sigma$ says how well the twin's motor model reproduces the wheel motion. Over repeated runs we split it further,
-$e=\bar e+\varepsilon$: the mean $\bar e$ repeats in every run (calibration
-residual of $r,B$), the spread $\varepsilon$ does not (slip, placement and
-reading error); these are the systematic and non-systematic odometry errors
-of~[4].
+$\sigma$ needs only the two logs; $e$ needs the pose measured on the floor.
+Over repeated runs $e=\bar e+\varepsilon$: the mean $\bar e$ repeats
+(calibration residual of $r,B$), the spread $\varepsilon$ does not (slip,
+placement, reading); these are the systematic and non-systematic odometry
+errors of~[4].
 
 \textbf{Implementation.} Each segment is converted into wheel targets with
 $r,B$; one 10\,ms controller drives every motion type with a progress-based
 speed law (minimum pulse-width modulation, PWM, of 25), a feed-forward of 15
 PWM and a term that keeps the wheels' progress equal. Counts, PWM and
-odometry are logged every 20\,ms.
-
-\textbf{Twin parameters.} In the twin a wheel commanded with PWM $u$ aims at
-the speed $k\,(|u|-u_d)$ above the deadband $u_d$ and at zero below it,
-approaches this speed with a first-order lag $\tau$, and the right wheel
-receives its command with a delay. A stopped wheel of robot~2 also stays
-still below its start threshold. Table~\ref{tab:par} lists the wheel
-geometry and motor parameters entered into the twin for each robot.
+odometry are logged every 20\,ms. In the twin a wheel commanded with PWM $u$
+aims at the speed $k\,(|u|-u_d)$ above the deadband $u_d$, approaches it with
+a first-order lag $\tau$, and the right wheel receives its command with a
+delay (Table~\ref{tab:par}). A stopped wheel of robot~2 also stays still
+below its start threshold.
 
 \begin{minipage}{\linewidth}
-\captionof{table}{Parameters entered into the twin. $r$, $B$ are also used by
-the control code. L/R: left/right wheel.}
+\captionof{table}{Wheel geometry and motor parameters entered into the twin.
+$r$, $B$ are also used by the control code. L/R: left/right wheel.}
 \label{tab:par}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcc@{}}
 \toprule
  & Robot 1 & Robot 2 \\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{Wheel geometry}} \\
 Wheel radius $r$ (mm) & 16.36 & 16.10 \\
 Wheel separation $B$ (mm) & 83.48 & 87.72 \\
 \midrule
-\multicolumn{3}{@{}l}{\textbf{Motor model}} \\
 Gain $k$, L / R (mm/s per PWM) & 4.567 / 3.370 & 3.992 / 3.117 \\
 Deadband $u_d$ (PWM) & 14.1 & 14.9 \\
-Lag $\tau$ (ms) & 5 & 5 \\
-Right-wheel delay (ms) & 20 & 20 \\
+Lag $\tau$ (ms) / right-wheel delay (ms) & 5 / 20 & 5 / 20 \\
 \bottomrule
 \end{tabularx}
 \end{minipage}
 
-\noindent Robot~1's $r$, $B$ come from its calibration experiments and its
-motor values from fits to its own logs. Robot~2's $r$, $B$ come from
-checkpoint measurements; its motor values are an earlier fit to robot~1, not
-measured on robot~2.
+\textbf{Calibration and evaluation data are separate.} Robot~1's $r,B$ come
+from its own calibration experiments and its motor values from a fit to an
+earlier run; the five runs evaluated here were used in no fit. Robot~2's
+$r,B$ were identified from five earlier runs measured at the checkpoints; the
+three runs evaluated here were not used. Robot~2's motor values are robot~1's
+earlier fit; Section~\ref{sec:data} tests what that costs.
 
 \section{Robot 1: end pose only}\label{sec:r1}
 \textbf{Method.} Robot~1 ran the path six times on battery power from marks at
-the start pose; the run was stored on the robot
-and downloaded afterwards. After each run the offset of the axle centre from
-the start mark and the heading were read with a ruler and protractor
-(resolution 1\,mm, 1$^\circ$; $x$ = start heading, $y$ = left, angles
-anticlockwise). One trial stopped in a rotation and did not finish the path;
-it has no end measurement and is excluded, leaving five runs. The twin was run
-once with the same control code and parameters (it is deterministic).
+the start pose; each run was stored on the robot and downloaded afterwards.
+The offset of the axle centre from the start mark and the heading were then
+read with a ruler and protractor (resolution 1\,mm, 1$^\circ$; $x$ = start
+heading, $y$ = left, angles anticlockwise). One trial stopped in a rotation
+and did not finish; it has no end measurement and is excluded, leaving five
+runs. The twin was run once with the same code and parameters (it is
+deterministic).
 
-\textbf{Calculation.} Each run $i$ gives three poses at a checkpoint: the
-measured pose $P^{m}_i$ (ruler), the robot's odometry
-$P^{o}_i=g(n^{ac}_i)$ (robot log) and the twin's odometry $P^{t}=g(n^{tw})$
-(twin log). From these, with $\lVert\cdot\rVert$ the distance in $(x,y)$,
+\textbf{Calculation.} Each run $i$ gives three poses at a checkpoint (the end
+of a segment): the measured pose $P^{m}_i$, the robot's odometry
+$P^{o}_i=g(n^{ac}_i)$ from its log and the twin's odometry $P^{t}=g(n^{tw})$.
+With $\lVert\cdot\rVert$ the distance in $(x,y)$,
 \begin{equation}
 \begin{aligned}
 \sigma_i &= \lVert P^{o}_i-P^{t}\rVert, &
@@ -149,19 +137,13 @@ e_i &= \sqrt{e_x^2+e_y^2}, &
 \end{aligned}
 \label{eq:calc}
 \end{equation}
-$\sigma$ needs no ruler and is computed at the end of each of the ten
-segments; $e$ and M$-$T need $P^{m}$ and are computed at the end of the path,
-the only measured pose. The heading errors are the corresponding
-differences of the headings $\theta^{m},\theta^{o},\theta^{t}$, wrapped to
-$\pm180^\circ$:
+The heading errors are the same differences of the headings, wrapped to
+$\pm180^\circ$; they are signed and add exactly:
 \begin{equation}
-\begin{aligned}
-\sigma_\theta&=\theta^{o}-\theta^{t}, \qquad e_\theta=\theta^{m}-\theta^{o},\\
-(\text{M}{-}\text{T})_\theta&=\theta^{m}-\theta^{t}=\sigma_\theta+e_\theta .
-\end{aligned}
+\sigma_\theta=\theta^{o}-\theta^{t},\quad e_\theta=\theta^{m}-\theta^{o},\quad
+(\text{M}{-}\text{T})_\theta=\sigma_\theta+e_\theta .
 \label{eq:head}
 \end{equation}
-Unlike the distances, they are signed and add exactly.
 The repeating part and the spread of $e$ over the $N$ runs are
 \begin{equation}
 \begin{aligned}
@@ -171,22 +153,22 @@ The repeating part and the spread of $e$ over the $N$ runs are
 \end{aligned}
 \label{eq:split2}
 \end{equation}
-with $s_x,s_y$ the standard deviations of $e_x,e_y$.
+with $s_x,s_y$ the standard deviations of $e_x,e_y$. $\sigma$ is computed at
+all ten checkpoints, $e$ and M$-$T only where a pose was measured.
 
-\PaperFigure[42mm]{figures/fig3_robot1.pdf}{}{}
+\PaperFigure[43mm]{figures/fig3_robot1.pdf}{}{}
   {Robot~1. Dashed: designed path; blue: twin; grey: odometry of the five real
-   runs. Inset: end of the path with the twin end pose, the odometry end poses
-   and the measured end poses (arrows: heading).}
+   runs. Inset: end of the path with the twin, odometry and measured end
+   poses (arrows: heading).}
   {fig:r1}
 
 \textbf{Result.} The runs ended 4.5\,mm from the start on average
 (Figure~\ref{fig:r1}, Table~\ref{tab:r1}). In four of the five runs robot~1
-stopped about 3\,mm short of where its odometry placed it ($e_x<0$). The
-motor-model error grew along the path; real and twin counts differed by 2.9
-(left) and 6.0 (right) counts on average, at 0.29\,mm per count. In position
-the two parts are of equal size. In heading they are not: of the
-$-4.1^\circ$ between measured pose and twin, $-3.4^\circ$ is motor-model
-error and $-0.7\pm1.9^\circ$ odometry error.
+stopped about 3\,mm short of where its odometry placed it ($e_x<0$). Real and
+twin counts differed by 2.9 (left) and 6.0 (right) counts on average, at
+0.29\,mm per count. In position the two parts are of equal size; in heading,
+of the $-4.1^\circ$ between measured pose and twin, $-3.4^\circ$ is
+motor-model error and $-0.7\pm1.9^\circ$ odometry error.
 
 \begin{minipage}{\linewidth}
 \captionof{table}{Robot~1, all five runs (mm). Top: end of the path.
@@ -237,23 +219,20 @@ $\sigma_\theta$ ($^\circ$) & $-0.9$ & $-0.7$ & $-1.1$ & $-0.9$ & $-0.7$ & $-0.9$
 \section{Robot 2: ten checkpoints}\label{sec:r2}
 \textbf{Method.} An end pose cannot show errors that cancel along the path, so
 robot~2 was measured after every segment. Its firmware, like its twin, uses
-robot~2's own $r$, $B$ (Table~\ref{tab:par}), identified beforehand from five
-runs measured at the same checkpoints; pauses for 3\,s after every segment;
-and has a start-kick that raises the PWM of a commanded wheel with no encoder
-change for 150\,ms to its start threshold plus 3. The robot ran on four A4
-sheets taped to the floor and was filmed from above
-(Figure~\ref{fig:setup}); the pose in each pause was taken from the video.
-Against pencil marks at the tyre edges this measurement differs by 3.0\,mm on
-average (5.2\,mm max) and has a heading resolution of 1$^\circ$.
+robot~2's own $r,B$, pauses for 3\,s after every segment, and has a
+start-kick that raises the PWM of a commanded wheel with no encoder change
+for 150\,ms to its start threshold plus 3. The robot ran on four A4 sheets
+taped to the floor and was filmed from above (Figure~\ref{fig:setup}); the
+pose in each pause was taken from the video. Against pencil marks at the tyre edges this measurement
+differs by 3.0\,mm on average (5.2\,mm max) and resolves 1$^\circ$.
 
-\PaperFigure[32mm]{figures/fig2_setup.pdf}{}{}
+\PaperFigure[30mm]{figures/fig2_setup.pdf}{}{}
   {Robot~2 at the start pose on four A4 sheets (594\,$\times$\,420\,mm): one
-   frame of the overhead video, turned so that $x$ points to the right as in
-   Figure~\ref{fig:r2}. Red arrows: start frame (100\,mm long); dashed:
-   designed path.}
+   video frame, turned so that $x$ points right. Red: start frame (100\,mm);
+   dashed: designed path.}
   {fig:setup}
 
-\PaperFigure[42mm]{figures/fig4_robot2.pdf}{}{}
+\PaperFigure[43mm]{figures/fig4_robot2.pdf}{}{}
   {Robot~2. Dashed: designed path; purple: twin; grey: odometry of the three
    real runs; orange: measured pose at the ten checkpoints (arrows: heading).
    Checkpoints 3,4 / 5,6 / 8,9 are rotations on the spot.}
@@ -261,11 +240,10 @@ average (5.2\,mm max) and has a heading resolution of 1$^\circ$.
 
 \textbf{Result.} The measured poses lie on the odometry of their own run
 (Figure~\ref{fig:r2}, Table~\ref{tab:r2}): over the 30 poses the odometry
-error is 1.7\,mm on average and 3.0\,mm at most ($0.4^\circ$ and
-$2.0^\circ$ in heading), below the 3.0\,mm accuracy of the video, so we
-cannot distinguish $e$ from zero. The motor-model error is larger and grows
-along the path; counts differ by 4.2 (left) and 2.8 (right) on average. The
-runs ended 5.4\,mm from the start on average.
+error is 1.7\,mm on average and 3.0\,mm at most ($0.4^\circ$ and $2.0^\circ$
+in heading), below the accuracy of the video, so we cannot distinguish $e$
+from zero. The motor-model error is larger and grows along the path; counts
+differ by 4.2 (left) and 2.8 (right) on average.
 
 \begin{minipage}{\linewidth}
 \captionof{table}{Robot~2, every checkpoint (mm). \textbf{Each value is the
@@ -295,119 +273,116 @@ Checkpoint & $\sigma$ & $e$ & $\lVert\bar e\rVert$ & SD & M$-$T & $\sigma_\theta
 \end{tabularx}
 \end{minipage}
 
-\section{Data processing}\label{sec:data}
-\textbf{From logs to $\sigma$ and $e$.} A checkpoint is the last logged sample
-of a segment; $P^{o}$ and $P^{t}$ are read from the odometry columns of the
-robot and twin logs, and Eqs.~(\ref{eq:calc})--(\ref{eq:split2}) applied.
+\section{Data processing and discussion}\label{sec:data}
+\textbf{From logs to $\sigma$ and $e$.} $P^{o}$ and $P^{t}$ are the odometry
+columns of the robot and twin logs at the last sample of each segment.
 Re-integrating the logged counts with Eq.~(\ref{eq:odo}) reproduces the
 logged odometry to 0.5\,mm, so the logged pose is $g(n^{ac})$. No measured
 value was altered or removed apart from the one incomplete trial.
 
-\PaperFigure[90mm]{figures/fig5_sigma_e.pdf}{}{}
-  {Motor-model error and odometry error at the ten checkpoints. Top:
-   distances $\sigma$ and $e$; bottom: heading errors $\sigma_\theta$ and
-   $e_\theta$. Mean over runs, bars from the smallest to the largest run.
-   Robot~1 has a measured pose, and so an $e$, only at checkpoint~10.}
+\PaperFigure[80mm]{figures/fig5_sigma_e.pdf}{}{}
+  {Motor-model and odometry error at the ten checkpoints. Top: distances
+   $\sigma$, $e$; bottom: heading errors $\sigma_\theta$, $e_\theta$. Mean
+   over runs, bars from the smallest to the largest run. Dashed: $\sigma$ of
+   robot~2 against a twin with motor gains measured on robot~2. Robot~1 has
+   a measured pose only at checkpoint~10.}
   {fig:split}
 
 \textbf{What the split shows.} On both robots $\sigma$ is near zero after the
-first straight and accumulates with each turn (Figure~\ref{fig:split}); on
-robot~1 $\sigma_\theta$ grows from $-0.9^\circ$ to $-3.4^\circ$ along the
-path. The two robots differ in what $\sigma$ is made of: on robot~1 the mean
-$\sigma$ vector at the end of the path is only 1.6\,mm long while single runs
-reach 1.6--9.3\,mm; on robot~2 it is 4.0\,mm with runs at 4.6--5.9\,mm.
-$\sigma$ and $e$ are vectors and do not add in length: on robot~1 they partly
-cancel, so the total (4.2\,mm) is not larger than either part.
+first straight and accumulates with each turn (Figure~\ref{fig:split}). Its
+make-up differs: on robot~1 the mean $\sigma$ vector at the end is only
+1.6\,mm long while single runs reach 1.6--9.3\,mm, so the twin is nearly
+unbiased and the rest is run-to-run variation; on robot~2 the mean vector is
+4.1\,mm with runs at 4.6--5.9\,mm, a repeatable bias. $\sigma$ and $e$ are
+vectors and do not add in length.
 
-\textbf{Limitations.} Robot~1 has one hand-read pose per run, so its $e$ is
-known only at the end of the path and its 3.7\,mm mean is close to the
-reading resolution. Robot~2 has three runs, and its $e$ is below the accuracy
-of the video. The robots ran on different days and surfaces and with
-different firmware options, so Tables~\ref{tab:r1} and~\ref{tab:r2} compare
-the two parts within a robot, not the robots. Slip was not measured: the
-split of $e$ rests on repeatability only.
+\textbf{Testing an explanation.} We expected robot~2's bias to come from its
+borrowed motor values. To test this we measured its gains from the steady
+wheel speeds in the five earlier runs: $k=3.925/3.391$, $u_d=10.6/10.7$
+(L/R). On the three held-out runs these predict the wheel speed to 4.7 and
+6.8\,mm/s, against 16.9 and 21.3\,mm/s with the borrowed values (mean speed
+69\,mm/s). The twin with the measured gains, however, has the same pose error:
+$\sigma$ is 4.4\,mm (before 4.3) and its bias 4.8\,mm (before 4.1). The
+explanation is rejected. Because the controller closes the loop on counts, a
+wrong steady gain changes how fast a segment is driven, not where it ends;
+what remains must arise where the loop cannot act: at the start and stop of
+each segment.
+
+\textbf{Does the gap matter?} The path is 0.9\,m of travel and $540^\circ$ of
+turning. A gap of 4--6\,mm is about 0.5\,\% of the travel and a twentieth of
+the robot's 97\,mm diameter: the twin is adequate to predict where this robot
+ends on a path of this length. It is not adequate for longer paths without an
+external reference, since both errors grow with every turn.
+
+\textbf{Development and limitations.} With the original controller robot~2
+stalled in the $180^\circ$ arc, its inner wheel commanded below its start
+threshold; this led to the start-kick in firmware and twin, and is why the
+robots differ in firmware. Robot~1 has one hand-read pose per run, so its $e$
+is known only at the end and its 3.7\,mm mean is close to the reading
+resolution. Robot~2 has three runs. The robots ran on different days and
+surfaces, so the tables compare the two parts within a robot, not the robots.
+Slip was not measured: the split of $e$ rests on repeatability only.
 
 \section{Conclusion}
 \textbf{The gap has two parts that are seen in different ways.} The
 motor-model error is visible in the logs of every run. The odometry error is
-invisible to both robot and twin, because both hold the same encoder-based
+invisible to robot and twin alike, because both hold the same encoder-based
 belief about the pose; only an external measurement shows it. A twin can
-thus match a robot's logs and still be wrong about where the robot is.
+match a robot's logs and still be wrong about where the robot is.
 
-\textbf{Accuracy is decided in the turns.} The controller closes the loop on
-counts, not on pose. Robot and twin agree to 3--6 counts, 1--2\,mm of wheel
-travel, yet their poses differ by 4--6\,mm: a count difference between the
-wheels becomes a heading error that every later segment carries on
-($1^\circ$ is 1.7\,mm per 100\,mm).
+\textbf{Geometry first, then transients, not gain.} With $r,B$ identified
+against external pose measurements, robot~2's odometry error (1.7\,mm) is
+below what we can measure, while robot~1 keeps a repeating 3.7\,mm: an
+external reference for $r,B$ is the most important thing to get right. For
+the motor model, the steady gain does not matter to the pose: correcting it on
+robot~2 improved the predicted speed more than threefold and left $\sigma$ unchanged. A
+count difference of 3--6 counts at the end of a segment becomes a heading
+error that every later segment carries on ($1^\circ$ is 1.7\,mm per
+100\,mm), so the twin must model how each wheel starts and stops.
 
-\textbf{Robot 1: an unbiased twin of a variable robot.} The twin was fitted
-to this robot and is nearly unbiased (1.6\,mm), but single runs differ from it
-by up to 9.3\,mm: run-to-run variation, which a deterministic twin cannot
-reproduce. In heading the motor model still causes $-3.4^\circ$ of the
-$-4.1^\circ$ gap. The odometry error (4.7\,mm) is as large, and 3.7\,mm of it
-repeats, which points to a calibration residual, not to slip.
+\textbf{What a deterministic twin cannot do.} Robot~1's twin is unbiased, yet
+single runs differ from it by up to 9.3\,mm. Predicting one run better than
+this needs a model of run-to-run variation, not better parameters.
 
-\textbf{Robot 2: correct geometry, biased motor model.} With $r$ and $B$
-identified against external pose measurements, the odometry error (1.7\,mm,
-under $1^\circ$) is below what we can measure. The gap is a repeatable bias
-of the motor model (4.0\,mm), most likely because its twin keeps motor values
-fitted to robot~1: a twin does not transfer between robots of the same model
-by changing $r$ and $B$ alone.
-
-\textbf{Next steps.} Contrary to our expectation, the motor-model error was
-not the smaller part on either robot. The twin needs a motor map measured on
-each robot and a model of run-to-run variation; robot~1 should be measured at
-the ten checkpoints to locate its odometry error.
+\textbf{Next.} Contrary to our expectation, the motor-model error was not the
+smaller part on either robot. The next experiments are a step response of
+each wheel from rest, to model start and stop, and robot~1 at the ten
+checkpoints on the same sheets as robot~2.
 
 \section*{Evidence and sources}
-{\raggedright\sloppy
-All paths are in the submitted repository \texttt{Bristol\_odometry}.
-
-\smallskip\textbf{Robot 1.}
-Firmware \texttt{05\_path\_reproduction/Path\_Reproduction/}; logs and
-measured end poses \texttt{05\_path\_reproduction/data/e1\_robot1/}
-(\texttt{path\_t10..t15.csv}, t13 incomplete; \texttt{trials\_measured.csv}).
-Calibration of $r$, $B$: \texttt{02\_wheel\_radius/},
+{\footnotesize\raggedright\sloppy
+Repository \texttt{Bristol\_odometry}.
+\textbf{Robot 1:} firmware \texttt{05\_path\_reproduction/Path\_Reproduction/};
+logs and measured end poses \texttt{05\_path\_reproduction/data/e1\_robot1/}
+(t13 incomplete); calibration \texttt{02\_wheel\_radius/},
 \texttt{03\_wheel\_separation/}.
-
-\smallskip\textbf{Robot 2, folder \texttt{07\_robot2/}.}
-Firmware \texttt{Path\_Reproduction\_Robot2\_Calibrated/}; logs
-\texttt{logs/path\_robot2cal\_t16..t18\_*.csv}; measured poses, video frames
-and video accuracy in \texttt{checkpoints/}
-(\texttt{cal1..3\_t*\_measured.csv}, \texttt{video\_frames/},
-\texttt{video\_calibration\_note.txt}); start thresholds
-\texttt{deadband\_data/}; identification of $r$, $B$
-\texttt{analysis/reint.py}.
-
-\smallskip\textbf{Implementation elements.}
-Odometry update (Eq.~1) and segment controller in \texttt{driveSegment};
-\texttt{KICK\_PWM\_*}, \texttt{STALL\_MS}, \texttt{CHECKPOINT\_PAUSE\_MS};
-$r$, $B$ at the top of each sketch.
-
-\smallskip\textbf{Simulation configuration.}
-The course Processing twin, adapted:
-\texttt{05\_path\_reproduction/} \texttt{DigitalTwin\_PathReproduction/}
-(\texttt{PathPlan.pde}, \texttt{Controller.pde}); key E writes
-\texttt{twin\_runs/e1\_robot1.csv} (robot~1) and \texttt{e3\_robot2.csv}
-(robot~2).
-
-\smallskip\textbf{Analysis and figures.}
-\texttt{08\_sigma\_e/sigma\_e.py} computes $\sigma$ and $e$ for every run
-and checkpoint ($\rightarrow$ \texttt{results/}), Tables 2--3 and Figures 1,
-3, 4; \texttt{fig\_setup.py} draws Figure~2.\par}
+\textbf{Robot 2} (\texttt{07\_robot2/}): firmware
+\texttt{Path\_Reproduction\_Robot2\_Calibrated/}; logs
+\texttt{logs/path\_robot2cal\_t16..t18} (evaluated),
+\texttt{path\_robot2kick\_t9..t13} (identification); poses, video frames and
+video accuracy \texttt{checkpoints/}; $r,B$ \texttt{analysis/reint.py}.
+\textbf{Twin:} the course Processing sketch, adapted,
+\texttt{05\_path\_reproduction/DigitalTwin\_PathReproduction/}; parameters in
+\texttt{PathPlan.pde}; key E writes \texttt{twin\_runs/e1\_robot1.csv},
+\texttt{e3\_robot2.csv}, \texttt{e3\_robot2\_fit.csv}.
+\textbf{Analysis:} \texttt{08\_sigma\_e/sigma\_e.py} (Tables 2--3, Figures 1, 3, 4,
+\texttt{results/}); \texttt{fit\_robot2\_motor.py} (gain test).
+\textbf{AI use:} a generative AI assistant (Claude) helped to write the
+firmware, twin changes and analysis code and to draft and edit this report;
+the experiments and measurements were made by the authors.\par}
 
 \section*{References}
-\small \raggedright
-[1] M.~Grieves and J.~Vickers, ``Digital twin: Mitigating unpredictable,
-undesirable emergent behavior in complex systems,'' in F.-J.~Kahlen et al.\
-(eds.), \emph{Transdisciplinary Perspectives on Complex Systems}, Springer,
-pp.~85--113, 2017.\\
-{}[2] N.~Jakobi, P.~Husbands and I.~Harvey, ``Noise and the reality gap: The
-use of simulation in evolutionary robotics,'' in \emph{Advances in Artificial
-Life (ECAL 1995)}, LNCS 929, Springer, pp.~704--720, 1995.\\
-{}[3] Pololu, \emph{3pi+ 32U4 Robot User's Guide}, pololu.com/docs/0J83.\\
-{}[4] J.~Borenstein and L.~Feng, ``Measurement and correction of systematic
-odometry errors in mobile robots,'' \emph{IEEE Trans.\ Robotics and Automation},
-12(6):869--880, 1996.
+{\footnotesize\raggedright
+[1] M.~Grieves, J.~Vickers, ``Digital twin: Mitigating unpredictable,
+undesirable emergent behavior in complex systems,'' in
+\emph{Transdisciplinary Perspectives on Complex Systems}, Springer, 2017,
+pp.~85--113.
+[2] N.~Jakobi, P.~Husbands, I.~Harvey, ``Noise and the reality gap,'' in
+\emph{Advances in Artificial Life (ECAL 1995)}, LNCS 929, Springer,
+pp.~704--720.
+[3] Pololu, \emph{3pi+ 32U4 Robot User's Guide}, pololu.com/docs/0J83.
+[4] J.~Borenstein, L.~Feng, ``Measurement and correction of systematic
+odometry errors in mobile robots,'' \emph{IEEE Trans.\ Robotics and
+Automation}, 12(6):869--880, 1996.\par}
 \end{multicols*}
 \end{document}

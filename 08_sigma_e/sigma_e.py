@@ -88,6 +88,7 @@ for p in sorted(glob.glob(str(R2 / "logs/path_robot2cal_t*.csv"))):
 meas2 = pd.concat([pd.read_csv(p) for p in sorted(glob.glob(str(R2 / "checkpoints/cal*_measured.csv")))])
 tw2 = pd.read_csv(TWIN / "e3_robot2.csv")
 
+tw2fit = pd.read_csv(TWIN / "e3_robot2_fit.csv")       # twin with motor gains measured on robot 2
 S = pd.concat([sigma_table(logs1, tw1, 1), sigma_table(logs2, tw2, 2)])
 S["sig_mm"] = np.hypot(S.sig_x, S.sig_y)
 
@@ -141,6 +142,21 @@ for r in (1, 2):
         f"  twin end pose: ({end.twin_x.iloc[0]:+.1f}, {end.twin_y.iloc[0]:+.1f}) mm, heading {float(wrap(end.twin_th.iloc[0])):+.1f} deg",
         "",
     ]
+F = sigma_table(logs2, tw2fit, 2)
+F["sig_mm"] = np.hypot(F.sig_x, F.sig_y)
+fe = F[F.checkpoint == 10]
+be = D[(D.robot == 2) & (D.checkpoint == 10)]
+b2 = D[D.robot == 2]
+F.round(3).to_csv(OUT / "sigma_robot2_refitted_twin.csv", index=False)
+lines += [
+    "ROBOT 2, twin with motor gains measured on robot 2 (runs t9-t13) instead of robot-1 values",
+    f"  sigma, all checkpoints: mean {F.sig_mm.mean():.1f} mm (was {b2.sig_mm.mean():.1f}), max {F.sig_mm.max():.1f} (was {b2.sig_mm.max():.1f}), mean |heading| {F.sig_th.abs().mean():.1f} deg (was {b2.sig_th.abs().mean():.1f})",
+    f"  sigma, checkpoint 10: {fe.sig_mm.mean():.1f} mm (was {be.sig_mm.mean():.1f}); mean vector ({fe.sig_x.mean():+.1f}, {fe.sig_y.mean():+.1f}) = {np.hypot(fe.sig_x.mean(), fe.sig_y.mean()):.1f} mm (was {np.hypot(be.sig_x.mean(), be.sig_y.mean()):.1f})",
+    f"  per checkpoint (mean): {F.groupby('checkpoint').sig_mm.mean().round(1).tolist()}",
+    f"  count difference real-twin: mean |dn| left {F.dnL.abs().mean():.1f} (was {b2.dnL.abs().mean():.1f}), right {F.dnR.abs().mean():.1f} (was {b2.dnR.abs().mean():.1f})",
+    f"  path time: real {fe.t_real_s.mean():.1f} s, twin {fe.t_twin_s.mean():.1f} s (was {be.t_twin_s.mean():.1f})",
+    "",
+]
 (OUT / "numbers.txt").write_text("\n".join(lines))
 print("\n".join(lines))
 
@@ -232,6 +248,9 @@ for col, (r, c, title) in enumerate(((1, C1, "Robot 1 (5 runs)"), (2, C2, "Robot
     top, bot = axs[0, col], axs[1, col]
     bars(top, d.groupby("checkpoint").sig_mm, -0.14, "s-", c, r"$\sigma$ (motor model)")
     bars(top, m.groupby("checkpoint").e_mm, 0.14, "o" + line, CM, "$e$ (odometry)")
+    if r == 2:      # same runs against the twin with motor gains measured on robot 2
+        gf = F.groupby("checkpoint").sig_mm.mean()
+        top.plot(gf.index, gf.values, "--", color="0.35", lw=0.9, label=r"$\sigma$, measured gains")
     top.set_title(title, loc="left")
     top.set_ylim(0, 17)
     top.set_yticks([0, 5, 10, 15])

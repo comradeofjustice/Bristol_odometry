@@ -220,6 +220,7 @@ void runExperiments() {
   float[] b = runBatch(ROBOT2_MODEL, robot2CodeR1, d + "e2_robot2.csv");
   float[] c = runBatch(CALIBRATED_MODEL, robot2CodeR1, d + "e2_robot1_model.csv");
   float[] e = runBatch(ROBOT2_MODEL, robot2CodeR2, d + "e3_robot2.csv");
+  runBatch(ROBOT2_FIT_MODEL, robot2CodeR2, d + "e3_robot2_fit.csv");   // robot-2 motor gains
   // E2 without the start-kick (original controller): reproduces the stall in the 180 deg arc
   CtrlConfig_c robot2NoKick = new CtrlConfig_c(CTRL_WHEEL_RADIUS_MM, CTRL_WHEEL_SEPARATION_MM, 3000, false);
   float[] f = runBatch(ROBOT2_MODEL, robot2NoKick, d + "e2_robot2_original_controller.csv");

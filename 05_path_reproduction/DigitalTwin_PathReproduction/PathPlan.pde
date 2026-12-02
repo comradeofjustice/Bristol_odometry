@@ -122,3 +122,7 @@ final float ROBOT2_WHEEL_RADIUS_MM = 16.10;
 final float ROBOT2_WHEEL_SEPARATION_MM = 87.72;
 TwinModel_c ROBOT2_MODEL = CALIBRATED_MODEL.withGeometry("robot2", ROBOT2_WHEEL_SEPARATION_MM, ROBOT2_WHEEL_RADIUS_MM)
   .withStiction(39, 33, 27, 39);
+// Robot 2 with motor gains measured on robot 2 itself: steady wheel speed against PWM in
+// its runs t9-t13 (08_sigma_e/fit_robot2_motor.py). Test of the explanation in the report.
+TwinModel_c ROBOT2_FIT_MODEL = new TwinModel_c("robot2_fit", 3.925, 3.391, 10.65, 5.0, 20,
+  ROBOT2_WHEEL_SEPARATION_MM, ROBOT2_WHEEL_RADIUS_MM).withStiction(39, 33, 27, 39);
