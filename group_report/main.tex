@@ -61,8 +61,7 @@ x&\leftarrow x+d\cos\theta, &\quad y&\leftarrow y+d\sin\theta .
 \end{aligned}
 \label{eq:odo}
 \end{equation}
-We write the result as $P=g(n;r,B)$. $g$ depends on the whole count series,
-not on the final counts: the same counts in another order end elsewhere.
+We write the result as $P=g(n;r,B)$. $g$ depends on the whole count series, not only on the final counts.
 
 \textbf{Twin and robot.} The twin runs the control code on a motor model and
 produces counts $n^{tw}$; the robot produces counts $n^{ac}$, which its
@@ -124,8 +123,19 @@ e_i &= \sqrt{e_x^2+e_y^2}, &
 $\sigma$ needs no ruler and is computed at the end of each of the ten
 segments; $e$ and M$-$T need $P^{m}$ and are computed at the end of the path,
 the only measured pose. Heading errors are the same differences in $\theta$.
+The repeating part and the spread of $e$ over the $N$ runs are
+\begin{equation}
+\begin{aligned}
+\bar e&=\tfrac1N\textstyle\sum_{i}(e_x,e_y)_i, &
+\lVert\bar e\rVert&=\sqrt{\bar e_x^{\,2}+\bar e_y^{\,2}},\\
+\text{SD}&=\sqrt{s_x^2+s_y^2},
+\end{aligned}
+\label{eq:split2}
+\end{equation}
+with $s_x,s_y$ the standard deviations of $e_x,e_y$: errors in one
+direction add up in $\bar e$, opposite ones cancel and appear in the SD.
 
-\PaperFigure[53mm]{figures/fig3_robot1.pdf}{}{}
+\PaperFigure[46mm]{figures/fig3_robot1.pdf}{}{}
   {Robot~1. Dashed: designed path; blue: twin; grey: odometry of the five real
    runs. Inset: end of the path with the twin end pose, the odometry end poses
    and the measured end poses (arrows: heading).}
@@ -185,16 +195,15 @@ and was filmed from above (Figure~\ref{fig:setup}); the pose in each pause was
 taken from the video, in which the robot top is matched in every frame.
 Against pencil marks at the tyre edges this video measurement differs by
 3.0\,mm on average (5.2\,mm max) and has a heading resolution of 1$^\circ$.
-Three runs give 30 measured poses.
 
-\PaperFigure[43mm]{figures/fig2_setup.pdf}{}{}
+\PaperFigure[36mm]{figures/fig2_setup.pdf}{}{}
   {Robot~2 at the start pose on four A4 sheets (594\,$\times$\,420\,mm): one
    frame of the overhead video, turned so that $x$ points to the right as in
    Figure~\ref{fig:r2}. Red arrows: start frame (100\,mm long); dashed:
    designed path.}
   {fig:setup}
 
-\PaperFigure[53mm]{figures/fig4_robot2.pdf}{}{}
+\PaperFigure[46mm]{figures/fig4_robot2.pdf}{}{}
   {Robot~2. Dashed: designed path; purple: twin; grey: odometry of the three
    real runs; orange: measured pose at the ten checkpoints (arrows: heading).
    Checkpoints 3,4 / 5,6 / 8,9 are rotations on the spot.}
@@ -210,8 +219,8 @@ on average. The three runs ended 5.4\,mm from the start on average.
 
 \begin{minipage}{\linewidth}
 \captionof{table}{Robot~2, every checkpoint, mean of three runs (mm).
-$\sigma$, $e$ and M$-$T as in Eq.~(\ref{eq:calc}); $\lVert\bar e\rVert$:
-repeating part of $e$; SD: its spread.}
+$\sigma$, $e$ and M$-$T as in Eq.~(\ref{eq:calc}); $\lVert\bar e\rVert$
+and SD as in Eq.~(\ref{eq:split2}).}
 \label{tab:r2}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xccccc@{}}
@@ -241,11 +250,11 @@ columns of the robot log and $P^{t}$ from the same columns of the twin log,
 and apply Eq.~(\ref{eq:calc}); headings are wrapped to $\pm180^\circ$.
 Re-integrating the logged counts with Eq.~(\ref{eq:odo}) reproduces the
 logged odometry to 0.5\,mm, which confirms that the logged pose is
-$g(n^{ac})$. $\bar e$ is the mean of $(e_x,e_y)$ over runs and the spread its
-standard deviation (SD). No measured value was altered or removed apart from
+$g(n^{ac})$. The repeating part and the spread of $e$ follow
+Eq.~(\ref{eq:split2}). No measured value was altered or removed apart from
 the one incomplete trial.
 
-\PaperFigure[46mm]{figures/fig5_sigma_e.pdf}{}{}
+\PaperFigure[41mm]{figures/fig5_sigma_e.pdf}{}{}
   {Motor-model error $\sigma$ and odometry error $e$ at the ten checkpoints: mean
    over runs, bars from the smallest to the largest run. Robot~1 has a
    measured pose, and so an $e$, only at checkpoint~10.}
@@ -263,7 +272,6 @@ measured poses (robot~1: end pose; robot~2: 30 poses).}
 \midrule
 Complete runs & 5 & 3 \\
 $\sigma$, mean (max) & 3.6 (12.7) & 4.3 (8.7) \\
-$\sigma$ at checkpoint 1 / 9 / 10 & 0.4 / 5.6 / 4.2 & 0.8 / 6.3 / 5.1 \\
 $e$, mean (max) & 4.7 (5.6) & 1.7 (3.0) \\
 \quad repeating part $\lVert\bar e\rVert$ & 3.7 & 1.4 \\
 \quad spread (SD) & 3.6 & 1.1 \\
