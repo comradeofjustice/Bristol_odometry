@@ -1,0 +1,23 @@
+{
+ "video": "IMG_5600.mov",
+ "video_minus_log_offset_s": 13.21,
+ "sheet_corners_px": [
+  [
+   1037.8,
+   1643.7
+  ],
+  [
+   58.4,
+   1642.2
+  ],
+  [
+   1048.4,
+   234.0
+  ],
+  [
+   50.6,
+   235.7
+  ]
+ ],
+ "sheet_corners_note": "pixel (u,v) of the sheet points (0,0),(420,0),(0,594),(420,594) mm in the run-1 photo frame (origin at 111.33,150.34 mm)"
+}

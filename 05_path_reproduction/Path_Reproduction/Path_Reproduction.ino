@@ -34,10 +34,16 @@
  *   next segment.  For straights this is exactly the Go_Straight controller,
  *   for rotations exactly the Rotate controller.
  *
- * Usage (no button): place the robot, power on, join Wi-Fi CSY, run
- * Path_Reproduction/wifi_logger.py. 10 s countdown, then the path runs.
- * Nothing is sent over Wi-Fi while moving; the record (20 ms rows) is sent
- * after the robot stops, and again whenever a laptop connects.
+ * WIRED VERSION (no Wi-Fi). Usage (no button): batteries on, place the robot,
+ * power on with the USB cable unplugged. 10 s countdown, then the path runs.
+ * The record (20 ms rows) is written to the StampC3's flash as
+ * /path_t<trial>.csv. LED afterwards: GREEN = saved, RED = not saved (flash
+ * full, or the wheels never moved). Then plug the USB cable in and run
+ *   python3 read_runs.py          -> saves the run(s) into logs/
+ * read_runs.py sends a key first, which cancels a pending countdown, so the
+ * robot never drives while it is connected. Serial commands (115200 baud):
+ * any key in the countdown = stay put; l = list, d = send path runs,
+ * e + y = erase path runs, x + y = erase files of other experiments.
  * CSV: run,time_ms,segment,left_pwm,right_pwm,left_counts,right_counts,x_mm,y_mm,theta_rad
  * Set CHECKPOINT_PAUSE_MS to e.g. 3000 to get a beep and a still robot after
  * every segment, long enough to mark its position on the paper.
@@ -47,13 +53,9 @@
 #include <math.h>
 #include <esp_random.h>
 #include <Preferences.h>
-#include "RobotWifiAP.h"
+#include <LittleFS.h>
 #include "Robot.h"
 #include "TaskTimer.h"
-
-#define WIFI_SSID     "CSY"
-#define WIFI_PASSWORD "csy12345"
-RobotWifiAP_c server(WIFI_SSID, WIFI_PASSWORD, 80);
 
 // ---------------------------- the path -----------------------------------
 enum SegType { SEG_STRAIGHT, SEG_ROTATE, SEG_ARC };
@@ -99,7 +101,6 @@ const unsigned long POST_ROLL_MS       = 1000;
 const unsigned long CONTROL_INTERVAL_MS = 10;
 const unsigned long LOG_INTERVAL_MS     = 20;
 const int MAX_STORED_ROWS = 2500;              // 50 s of record
-const int REPLAY_LINES_PER_LOOP = 20;
 // -------------------------------------------------------------------------
 
 Robot_c robot;
@@ -131,8 +132,10 @@ int stored_count = 0;
 bool stored_overflow = false;
 uint32_t boot_id = 0;
 char start_line[260], motors_off_line[120], stop_line[220];
-bool run_finished = false, replay_active = false, was_connected = false, checkpoint_beeped = false;
-int replay_index = -2;
+bool run_finished = false, checkpoint_beeped = false;
+bool fs_ok = false, service_mode = false;
+char armed = 0;                        // 'e' or 'x' waiting for y
+unsigned long last_ready_ms = 0;
 
 const char* CSV_HEADER =
   "run,time_ms,segment,left_pwm,right_pwm,left_counts,right_counts,x_mm,y_mm,theta_rad\n";
@@ -145,8 +148,7 @@ void logPrintf(const char* format, ...) {
   va_start(args, format);
   vsnprintf(buffer, sizeof(buffer), format, args);
   va_end(args);
-  if (!robotMoving()) server.send(buffer);
-  Serial.print(buffer);
+  if (!robotMoving()) Serial.print(buffer);
 }
 
 void showStateLED() {
@@ -157,9 +159,20 @@ void showStateLED() {
   else                         robot.setLED(255, 0, 0, 40);
 }
 
+// The trial number is only used up when a run is saved (commitTrialNumber).
 void nextTrialNumber() {
   prefs.begin("path", false);
   trial_num = prefs.getInt("trial", 0) + 1;
+  prefs.end();
+  char path[40];
+  while (fs_ok) {                      // never overwrite a stored run
+    snprintf(path, sizeof(path), "/path_t%d.csv", trial_num);
+    if (!LittleFS.exists(path)) break;
+    trial_num++;
+  }
+}
+void commitTrialNumber() {
+  prefs.begin("path", false);
   prefs.putInt("trial", trial_num);
   prefs.end();
 }
@@ -207,7 +220,6 @@ void endMotion(unsigned long now, const char* reason) {
   snprintf(motors_off_line, sizeof(motors_off_line),
            "# MOTORS_OFF boot=%08lx run=%d time_ms=%lu reason=%s segments_done=%d",
            (unsigned long)boot_id, run_num, now - start_ms, reason, seg_index);
-  Serial.printf("%s\n", motors_off_line);
 }
 
 void updateOdometry(int32_t left_counts, int32_t right_counts) {
@@ -282,9 +294,6 @@ void storeAndPrintRow(unsigned long elapsed, int32_t left_counts, int32_t right_
   r.x = odom_x; r.y = odom_y; r.theta = odom_theta;
   if (stored_count < MAX_STORED_ROWS) stored_rows[stored_count++] = r;
   else stored_overflow = true;
-  char line[140];
-  formatRow(r, line, sizeof(line));
-  Serial.print(line);
 }
 
 void startRun(unsigned long now) {
@@ -307,66 +316,133 @@ void startRun(unsigned long now) {
            "min_pwm=%.0f ff=%.0f k_dist=%.2f k_sync=%.2f settle_ms=%lu checkpoint_ms=%lu",
            (unsigned long)boot_id, run_num, trial_num, N_SEGMENTS, WHEEL_RADIUS_MM,
            WHEEL_SEPARATION_MM, MIN_PWM, FF_DEADBAND, K_DIST, K_SYNC, SETTLE_MS, CHECKPOINT_PAUSE_MS);
-  Serial.printf("%s\n%s", start_line, CSV_HEADER);
 }
 
-void startReplay() {
-  if (!run_finished || replay_active) return;
-  replay_active = true;
-  replay_index = -2;
+// ----------------------------- flash storage ------------------------------
+bool isPathFile(const char* name) {
+  if (name[0] == '/') name++;
+  return strncmp(name, "path_", 5) == 0;
 }
+int countRuns(bool path_files) {
+  if (!fs_ok) return 0;
+  int n = 0;
+  File root = LittleFS.open("/");
+  File f = root.openNextFile();
+  while (f) { if (isPathFile(f.name()) == path_files) n++; f = root.openNextFile(); }
+  return n;
+}
+unsigned freeBytes() { return fs_ok ? (unsigned)(LittleFS.totalBytes() - LittleFS.usedBytes()) : 0u; }
 
-void serviceReplay() {
-  if (!replay_active) return;
-  if (!server.clientConnected()) { replay_active = false; return; }
+bool saveRun() {
+  if (!fs_ok) return false;
+  if (freeBytes() < (unsigned)stored_count * 72 + 2048) return false;
+  char path[40];
+  snprintf(path, sizeof(path), "/path_t%d.csv", trial_num);
+  File f = LittleFS.open(path, "w");
+  if (!f) return false;
   char line[300];
-  for (int n = 0; n < REPLAY_LINES_PER_LOOP; n++) {
-    if (replay_index == -2) {
-      snprintf(line, sizeof(line), "%s replay=1%s\n", start_line, stored_overflow ? " buffer_full=1" : "");
-    } else if (replay_index == -1) {
-      snprintf(line, sizeof(line), "%s", CSV_HEADER);
-    } else if (replay_index < stored_count) {
-      formatRow(stored_rows[replay_index], line, sizeof(line));
-    } else {
-      snprintf(line, sizeof(line), "%s replay=1\n%s replay=1\n", motors_off_line, stop_line);
-      server.send(line);
-      replay_active = false;
-      return;
-    }
-    if (!server.send(line)) { replay_active = false; return; }
-    replay_index++;
+  f.printf("%s%s\n", start_line, stored_overflow ? " buffer_full=1" : "");
+  f.print(CSV_HEADER);
+  for (int i = 0; i < stored_count; i++) {
+    formatRow(stored_rows[i], line, sizeof(line));
+    f.print(line);
+  }
+  f.printf("%s\n%s\n", motors_off_line, stop_line);
+  f.close();
+  return true;
+}
+
+void listRuns() {
+  Serial.printf("# LIST %d runs, %d other files, flash free %u of %u bytes\n", countRuns(true), countRuns(false),
+                freeBytes(), fs_ok ? (unsigned)LittleFS.totalBytes() : 0u);
+  if (!fs_ok) return;
+  File root = LittleFS.open("/");
+  File f = root.openNextFile();
+  while (f) {
+    Serial.printf("#   %s  %u bytes%s\n", f.name(), (unsigned)f.size(), isPathFile(f.name()) ? "" : "  (other experiment)");
+    f = root.openNextFile();
   }
 }
 
-void checkReplayTriggers() {
-  bool connected = server.clientConnected();
-  if (connected && !was_connected && run_finished) startReplay();
-  was_connected = connected;
-  while (server.available() > 0) {
-    int c = server.read();
-    if (c == 'R' && run_finished) startReplay();
+// Sends every stored path run: "# FILE <name> <bytes>", its lines, "# EOF".
+void dumpRuns() {
+  Serial.printf("# DUMP %d runs\n", countRuns(true));
+  if (fs_ok) {
+    File root = LittleFS.open("/");
+    File f = root.openNextFile();
+    uint8_t buf[256];
+    while (f) {
+      if (isPathFile(f.name())) {
+        Serial.printf("# FILE %s %u\n", f.name()[0] == '/' ? f.name() + 1 : f.name(), (unsigned)f.size());
+        while (f.available()) {
+          size_t n = f.read(buf, sizeof(buf));
+          Serial.write(buf, n);
+        }
+        Serial.println("# EOF");
+      }
+      f = root.openNextFile();
+    }
+  }
+  Serial.println("# DUMP_END");
+}
+
+void eraseRuns(bool path_files) {
+  if (!fs_ok) return;
+  File root = LittleFS.open("/");
+  File f = root.openNextFile();
+  while (f) {
+    char path[48];
+    const char* n = f.name();
+    snprintf(path, sizeof(path), "%s%s", n[0] == '/' ? "" : "/", n);
+    bool match = isPathFile(n) == path_files;
+    f = root.openNextFile();
+    if (match) LittleFS.remove(path);
+  }
+  Serial.printf("# ERASED - %d runs, %d other files left, flash free %u bytes\n", countRuns(true), countRuns(false), freeBytes());
+}
+
+// Laptop commands. Any byte stops a pending countdown (service mode).
+void checkCommands() {
+  while (Serial.available() > 0) {
+    int c = Serial.read();
+    if (state == WAITING && !service_mode) {
+      service_mode = true;
+      robot.setLED(0, 0, 255, 40);
+      Serial.println("# SERVICE mode - the robot will not drive until it is switched off and on again");
+    }
+    if (c == 'l' || c == 'L') listRuns();
+    else if (c == 'd' || c == 'D') dumpRuns();
+    else if (c == 'e' || c == 'E') { armed = 'e'; Serial.println("# send y to erase the stored PATH runs"); }
+    else if (c == 'x' || c == 'X') { armed = 'x'; Serial.println("# send y to erase the files of OTHER experiments"); }
+    else if ((c == 'y' || c == 'Y') && armed) { eraseRuns(armed == 'e'); armed = 0; }
+    else if (c != '\n' && c != '\r') armed = 0;
   }
 }
 
 void setup() {
   Serial.begin(115200);
-  if (!server.begin()) Serial.println("Warning: Wi-Fi access point failed to start");
+  fs_ok = LittleFS.begin(true);
   robot.initialise();
   showStateLED();
   boot_id = esp_random();
   nextTrialNumber();
   start_line[0] = motors_off_line[0] = stop_line[0] = '\0';
-  Serial.println("Path_Reproduction ready - the path starts automatically");
+  Serial.printf("# BOOT Path_Reproduction (wired) trial %d, %d runs in flash, free %u bytes%s - any key = stay put\n",
+                trial_num, countRuns(true), freeBytes(), fs_ok ? "" : " (FLASH ERROR)");
   boot_ms = millis();
 }
 
 void loop() {
   unsigned long now = millis();
 
-  if (!robotMoving()) {
-    server.update();
-    checkReplayTriggers();
-    serviceReplay();
+  if (!robotMoving()) checkCommands();   // serial only while standing still
+
+  if (service_mode || state == STOPPED) {
+    if (now - last_ready_ms >= 5000) {
+      last_ready_ms = now;
+      Serial.printf("# READY %d runs stored - l = list, d = send, e + y = erase\n", countRuns(true));
+    }
+    return;
   }
 
   if (state == WAITING) {
@@ -386,8 +462,6 @@ void loop() {
     }
     return;
   }
-  if (state == STOPPED) return;
-
   if (!control_timer.isReady(now)) return;
   control_timer.resetTimer(now);
   unsigned long elapsed = now - start_ms;
@@ -428,11 +502,19 @@ void loop() {
              "odom_x_mm=%.2f odom_y_mm=%.2f odom_theta_deg=%.2f odom_dtheta_wrapped_deg=%.2f",
              (unsigned long)boot_id, run_num, elapsed, trial_num, end_reason,
              odom_x, odom_y, odom_theta * 180.0f / PI, wrapped);
-    Serial.printf("%s\n", stop_line);
     state = STOPPED;
     run_finished = true;
-    showStateLED();
-    robot.playTone(990, 80);
-    if (server.clientConnected()) startReplay();
+    bool moved = left_counts != 0 || right_counts != 0;
+    bool saved = moved && saveRun();
+    if (saved) {
+      commitTrialNumber();
+      robot.setLED(0, 255, 0, 40);      // green: saved
+      robot.playTone(990, 80);
+    } else {
+      robot.setLED(255, 0, 0, 40);      // red: not saved
+      robot.playTone(220, 400);
+    }
+    Serial.printf("%s\n# %s\n", stop_line, saved ? "SAVED to flash" : (moved ? "NOT SAVED - flash full" : "NOT SAVED - the wheels did not move (batteries on?)"));
+    last_ready_ms = now;
   }
 }

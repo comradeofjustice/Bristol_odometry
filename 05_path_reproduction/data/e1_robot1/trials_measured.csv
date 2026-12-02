@@ -1,0 +1,7 @@
+measurement_order,log_file,trial,status,measured_dx_mm,measured_dy_mm,measured_dtheta_deg,odom_x_mm,odom_y_mm,odom_dtheta_deg,notes
+1,path_t10.csv,10,ok,-4,-2,-3,1.02,-3.60,-0.06,
+2,path_t11.csv,11,ok,-6,-1,-2,-1.66,2.45,-2.22,
+3,path_t12.csv,12,ok,-3,-2,-1,2.02,-3.34,1.12,angle dictated as "-1 cm"; taken as -1 deg
+,path_t13.csv,13,failed,,,,104.63,54.34,142.95,timeout in segment 6 (rotation after the reverse; robot did not finish the path); no end-point measurement; excluded
+4,path_t14.csv,14,ok,-1,-1,0,-1.04,0.66,-1.83,
+5,path_t15.csv,15,ok,-6,3,-2,-3.45,8.02,-1.63,

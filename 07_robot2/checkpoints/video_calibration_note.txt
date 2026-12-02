@@ -1,0 +1,8 @@
+Video measurement calibration (run 3 / t11: pencil marks + video IMG_5600.mov)
+- Tracking: edge-gradient template of the robot top (from the start frame), rotated in 1 deg steps,
+  median over all frames inside each 3 s pause (occluded frames rejected by match score).
+- Paper homography from the 4 sheet corners; parallax: p = nadir + (p_img - nadir)(1-k), nadir = image centre.
+- Fitted k = 0.041 (run 3 camera). Run 2 camera was ~10% further away -> k = 0.037.
+- Video-log time offsets: run 2 (IMG_5599) 14.82 s, run 3 (IMG_5600) 13.21 s (from the segment-1 motion).
+- Leave-one-out accuracy against pencil marks (10 stops): position error mean 3.0 mm (max 5.2 mm),
+  heading error mean 1.2 deg (max 2.3 deg). Pencil-mark wheel spacing 93.7-96.7 mm (tyre outer width 94 mm) -> pairing check OK.

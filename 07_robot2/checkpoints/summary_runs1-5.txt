@@ -1,0 +1,10 @@
+Robot 2, path reproduction with start-kick firmware, 5 formal runs (t9-t13)
+Gap = |real position - odometry position| (mm); dθ = real heading - odometry heading (deg)
+Stop:            1     2     3     4     5     6     7     8     9    10
+Gap mean (mm): 2.6  15.6  31.1  31.9  27.8  28.1  49.2  65.1  67.0  43.6
+Gap SD   (mm): 0.9   1.8   0.9   1.7   2.0   1.4   1.5   1.4   0.4   1.3
+dθ mean (deg): 0.0 -11.3 -12.2  -7.0  -6.3 -10.8 -12.4 -17.1 -22.7 -23.9
+dθ SD   (deg): 0.9   0.5   0.7   1.0   0.5   1.4   1.6   1.4   0.6   1.3
+Ground truth: run 1 pencil marks + photo; run 3 pencil marks + video (calibration); runs 2,4,5 video
+(video accuracy vs pencil, leave-one-out: 3.0 mm mean / 5.2 mm max, 1.2 deg mean / 2.3 deg max).
+Video-log offsets: run2 14.82 s, run3 13.21 s, run4 13.20 s, run5 13.33 s. Parallax k: run2 0.037, runs 3-5 0.041.

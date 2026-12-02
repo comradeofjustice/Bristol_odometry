@@ -1,0 +1,323 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{lmodern}
+\usepackage{cw2026-paper}
+\usepackage{amsmath}
+\hypersetup{pdfauthor={},pdftitle={Does a calibrated Digital Twin transfer between two 3Pi+ robots? Three path-reproduction experiments}}
+
+\newcommand{\PaperTitle}{Does a calibrated Digital Twin transfer between two 3Pi+ robots?
+Three path-reproduction experiments}
+
+\newcommand{\StudentNumbers}{2987249\quad 2899386}
+
+\begin{document}
+\PaperTitleBlock
+
+\begin{multicols*}{2}
+\raggedcolumns
+
+\section{Introduction}
+A Digital Twin~[3] is useful only if it predicts what the physical robot does,
+not only what the robot believes it did; differences between simulated and real
+robots are known as the reality gap~[4]. Our task is a closed 10-segment path
+for a Pololu 3Pi+~[1], made of straights, a reversal, two arcs and four
+on-the-spot rotations, which should end on its start pose. In earlier work on
+robot~1 we measured a wheel radius of $r=16.36$\,mm and a wheel separation of
+$B=83.48$\,mm, and built a Python twin that runs the robot's own controller on a
+motor model fitted to its logs; it matched robot~1's encoder counts within
+about 5 counts per segment. Encoder agreement, however, says nothing about the
+\emph{physical} pose: the robot's odometry and the twin both use the
+controller's own $r$ and $B$, so both repeat the commanded path whether or not
+these values are right.
+
+We therefore measured the physical pose in three experiments, each of which
+answers one question and motivates the next.
+\textbf{E1, baseline:} on robot~1, with its own $r,B$, how far is the physical
+robot from its twin?
+\textbf{E2, transfer:} with the same firmware and twin on a second robot of the
+same model, does the prediction still hold?
+\textbf{E3, re-calibration:} if robot~2 is given its own $r,B$, measured again
+from E2, does the difference return to the baseline?
+Because the robots are nominally identical and the controller is closed-loop on
+the encoders, we expected a difference of a few millimetres in all three.
+
+\PaperFigure[50mm]{figures/fig1_setup.pdf}{}{}
+  {Setup of E2 and E3. (a) Robot~2 at the start pose on four A4 sheets
+   (594\,$\times$\,420\,mm), filmed from above; red arrows: start frame ($x$ =
+   start heading, $y$ = left, angles anticlockwise). (b) Pencil marks at the
+   outer tyre edges at the ten checkpoints of one run (sheet rectified); blue
+   dots: axle centres.}
+  {fig:setup}
+
+\section{Implementation}
+Each segment is converted into left and right wheel distances; one 10\,ms
+controller drives every motion type (Figure~\ref{fig:implementation}, left): a
+progress-based speed law with a minimum pulse-width modulation (PWM) command
+of 25, a feed-forward offset of 15 PWM so the slow wheel of an arc still turns,
+and a term that keeps the two wheels' progress equal. Robot~1 ran this original
+controller. For robot~2 we changed three things. A \textbf{checkpoint pause} of
+3\,s after every segment gives a stationary pose to mark or film. A
+\textbf{start-kick} raises the PWM of a commanded wheel that shows no encoder
+change for 150\,ms to its measured start threshold plus 3, because robot~2
+stalled with the original controller (Section~\ref{sec:results}). A
+\textbf{calibrated} firmware uses robot~2's own $r$ and $B$ (E3). The
+thresholds come from a deadband experiment on robot~2 on the same floor: a
+stopped wheel starts at 39/33 PWM (left forward/back) and 27/39 (right), but a
+turning wheel keeps turning down to 14--17.
+
+\PaperFigure[60mm]{figures/fig2_impl.pdf}{}{}
+  {Left: per-segment controller; blue boxes are the robot-2 additions. $p$:
+   fraction of the wheel targets completed; $T_{\max}$: larger wheel target
+   (counts); $u$: PWM. Right: the Python twin; blue boxes are the model
+   options used for robot~2.}
+  {fig:implementation}
+
+The twin simulates the same controller on a motor model updated every 1\,ms:
+per-wheel gains above one deadband (14.1--14.9 PWM), a 5\,ms lag and a 20\,ms
+right-wheel delay. It outputs two poses: the odometry the controller computes
+and the \emph{true} pose, integrated with the physical $r,B$ given to the
+model. For robot~2 the twin adds the start-kick, the pauses, optional
+\emph{stiction} (a stopped wheel moves only above its start threshold) and
+robot-specific $r,B$.
+
+\section{Experimental method}
+\begin{minipage}{\linewidth}
+\captionof{table}{The three experiments. The independent variables are the
+robot and the $r,B$ (mm) used by firmware and twin; path, gains and controller
+law are the same.}
+\label{tab:variables}
+\small
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{E1 baseline} & \textbf{E2 transfer} & \textbf{E3 re-calibr.} \\
+\midrule
+Robot & 1 & 2 & 2 \\
+Firmware $r,B$ & 16.36, 83.48 & 16.36, 83.48 & 16.10, 87.72 \\
+Twin $r,B$ & 16.36, 83.48 & 16.36, 83.48 & 16.10, 87.72 \\
+Controller & original & + start-kick, pauses & + start-kick, pauses \\
+Measured pose & end of path; ruler, protractor & 10 checkpoints; marks, video & 10 checkpoints; video \\
+Complete runs & 5 (of 6) & 5 & 3 \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+\textbf{Dependent variables} are the physical pose $(x,y,\theta)$ in the start
+frame (mm, $^\circ$), and the encoder counts, PWM and on-board odometry logged
+every 20\,ms. \textbf{Controlled:} the path, the gains, battery power without a
+cable, and a start pose set on marks. E2 and E3 were run on one day on paper
+sheets taped to the floor; E1 was run on another day, so surface and battery
+state are not matched to E2--E3.
+
+\textbf{Metrics.} For checkpoint $j$ of run $n$, the position error is
+$e_{nj}=\lVert \hat{\mathbf p}_{j}-\mathbf p_{nj}\rVert$, where $\mathbf p_{nj}$
+is the measured axle centre and $\hat{\mathbf p}_{j}$ the twin's true pose at
+the end of segment $j$; the heading error is $\hat\theta_j-\theta_{nj}$. The
+final checkpoint ($j=10$) is available in all three experiments and is used to
+compare them; for E2 and E3 we also report the mean over the ten checkpoints.
+A trial succeeds if all 10 segments finish; a segment that exceeds its 10\,s
+timeout ends the trial as a failure. Parameters fitted to checkpoints are tested
+on a run not used for fitting (leave-one-run-out, LOO).
+
+\textbf{Procedure.} The robot was placed on the start marks and switched on;
+the path started 10\,s later, and the log was saved after the last segment. In
+E1 the offset of the axle centre from the start mark and the heading were read
+with a ruler and protractor (resolution 1\,mm, 1$^\circ$). In E2 and E3 the pose
+at each 3\,s pause was taken from pencil marks at the tyre edges (photographed
+and rectified) or from an overhead video in which the robot top is matched in
+every frame; against the pencil marks the video poses differ by 3.0\,mm mean
+(5.2\,mm max) and 1.2$^\circ$. The twins were run once each (they are
+deterministic).
+
+\section{Results}\label{sec:results}
+\textbf{E1: on robot~1 the twin is right to within 6\,mm.}
+All five complete runs ended within 6.7\,mm of the start (Figure~\ref{fig:e1}):
+the mean end pose was $(-4.0,-0.6)$\,mm and $-1.6^\circ$, with a between-run
+standard deviation (SD) of 2.1\,mm and 1.1$^\circ$. The twin predicts
+$(1.2,-0.4)$\,mm and $+2.0^\circ$, so the final error is 5.5\,mm (2.3--8.0\,mm)
+and $+3.6^\circ$. The robot's odometry agrees with the measured pose to
+4.7\,mm. The remaining offset is systematic: every run stopped short in $x$,
+by 3.4\,mm on average relative to its odometry.
+
+\PaperFigure[59mm]{figures/fig3_exp1.pdf}{}{}
+  {E1, robot~1 with its own $r,B$. Dashed: designed path; orange: twin (true
+   pose); blue: measured end pose of 5 runs. Inset: end of the path, arrows
+   show heading (orange: twin).}
+  {fig:e1}
+
+\textbf{E2: the same firmware and twin fail on robot~2.}
+The robot-1 twin again stays on the designed path, but robot~2 under-turned in
+every arc and rotation (Figure~\ref{fig:e2}): the measured turn was
+$0.944\pm0.005$ of the turn reported by its encoders (6 turning segments, 5
+runs). The error therefore grew at each turn, to 63--65\,mm at checkpoints 8--9
+and 43.5\,mm and $23.5^\circ$ at the end, eight times the E1 baseline
+(Table~\ref{tab:final}). Robot~2's odometry was wrong by the same amount
+(36.4\,mm mean), so on-board data alone would report success.
+
+\PaperFigure[59mm]{figures/fig4_exp2.pdf}{}{}
+  {E2, robot~2 with robot-1 $r,B$. Dashed: designed path; orange: robot-1
+   twin; blue: measured pose at the ten checkpoints of 5 runs, arrows: mean
+   heading. Labels: checkpoints; 3,4 / 5,6 / 8,9 are rotations on the spot.}
+  {fig:e2}
+
+\textbf{The E2 error is repeatable and explained by two parameters.}
+The gap between measured pose and odometry varied between runs by only
+0.4--2\,mm (SD per checkpoint), while its mean reached 67\,mm. Fitting $r$ and
+$B$ to four runs and recomputing the odometry of the fifth reduced the error
+to 2.6\,mm mean (LOO). The fitted values are $B=87.7$\,mm (87.65--87.81 over
+folds) and $r=16.10$\,mm; a ruler across the tyre centres gave 88.5\,mm. A twin
+with these values and stiction predicts the E2 checkpoints to 5.9\,mm mean.
+
+\textbf{E3: with its own $r,B$, robot~2 returns to the baseline.}
+Before the runs, the twin predicted that robot~2 with the calibrated firmware
+would end 3.9\,mm from the start. In three runs the real end pose was 5.4\,mm
+and $+1.4^\circ$ from the start, against 41\,mm and $-21^\circ$ in E2
+(Figure~\ref{fig:e3}); twin and robot differed by 4.9\,mm on average and
+6.3\,mm, $+1.9^\circ$ at the end. This is the level of E1, and close to the
+3.0\,mm error of the video measurement itself.
+
+\PaperFigure[59mm]{figures/fig5_exp3.pdf}{}{}
+  {E3, robot~2 with its own $r,B$ in firmware and twin. Dashed: designed
+   path; orange: twin; blue: measured pose at the ten checkpoints of 3 runs,
+   arrows: mean heading.}
+  {fig:e3}
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Twin minus measured pose. Final: checkpoint 10 (position
+error $e$, heading error $\Delta\theta$); mean $e$: over the ten checkpoints;
+end--start: measured distance of the end pose from the start. Mean over runs.}
+\label{tab:final}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcccc@{}}
+\toprule
+ & final $e$ & final $\Delta\theta$ & mean $e$ & end--start \\
+Experiment (twin) & mm & & mm & mm \\
+\midrule
+E1 (robot-1 twin) & 5.5 & $+3.6^\circ$ & -- & 4.5 \\
+E2 (robot-1 twin) & 43.5 & $+23.5^\circ$ & 34.9 & 41.2 \\
+E2 (re-identified twin) & 8.1 & $-0.2^\circ$ & 5.9 & 41.2 \\
+E3 (robot-2 twin) & 6.3 & $+1.9^\circ$ & 4.9 & 5.4 \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+
+\textbf{What wheel geometry does not explain.}
+(a) \emph{Stalls.} With the original controller both robot-2 trials stopped in
+the 180$^\circ$ arc: the inner wheel was commanded at most 31 PWM, below its
+39 PWM start threshold, and did not move in 10\,s (Figure~\ref{fig:stall}). On robot~1, one of six E1
+trials stopped in a rotation, with both wheels at rest for 9\,s while commanded
+$-18$ and $+38$ PWM. The one-deadband twin predicts completion in both cases;
+with stiction it reproduces the robot-2 stall, and with the start-kick all
+five E2 and three E3 trials completed.
+
+\PaperFigure[38mm]{figures/fig5_stall.pdf}{}{}
+  {Inner (left) wheel counts of robot~2 during the 180$^\circ$ arc (segment
+   2). The two original-controller trials and the stiction twin stay at zero;
+   the one-deadband twin and the five start-kick trials complete the arc.}
+  {fig:stall}
+
+(b) \emph{Timing.} The twin's gains were fitted on one earlier robot-1 run. It
+predicts 25.2\,s of motion for E1, where the five runs took 26.1--29.6\,s
+(median 26.9\,s), and 21.5\,s for robot~2, whose median was 20.6\,s. End poses
+do not test timing.
+
+\section{Discussion and conclusion}
+\textbf{The twin does not transfer; its calibration does.} We had expected a
+few millimetres in all three experiments. This held when robot and twin shared
+correct parameters (E1: 5.5\,mm; E3: 6.3\,mm) and failed when robot~2 used
+robot~1's values (E2: 43.5\,mm). The cause is not a sim-to-real effect but a
+difference between two nominally identical robots: robot~2's effective wheel
+separation is 5\,\% larger, so every commanded turn is 5.6\,\% short, and its
+wheels are 1.6\,\% smaller. Only an external reference can reveal this, as in
+odometry calibration~[2], because odometry and twin share the controller's
+parameters. A twin for this task therefore needs, first, each robot's own $r$
+and $B$ measured against an external pose reference; second, the start
+threshold of a stopped wheel, which decided whether the path was completed on
+both robots; and third, motor gains only where timing matters.
+
+\textbf{Limitations.} E1 measured the end pose only, by hand, on another day
+and without the start-kick and pauses, so it supports the baseline at the end
+of the path but cannot show errors that cancel along it; the 3--4$^\circ$ and
+4\,mm offsets in E1 are near its reading resolution. E2 and E3 used one robot,
+floor and battery set on one day, and E3 has three runs. It remains untested
+why robot~2's $B$ is larger and whether its turn error is geometry or wheel
+slip; the same ratio in rotations and arcs points to geometry.
+
+\textbf{Next experiment.} Measure robot~1 at the ten checkpoints with the
+start-kick firmware on the same sheets, and fit $B$ separately from rotations
+and from arcs on two surfaces: if the two values differ, the turn error is
+slip rather than geometry.
+
+\textbf{Conclusion.} With its own wheel parameters, each robot ended within
+about 6\,mm of its twin's prediction; with the other robot's parameters the
+error was 43.5\,mm and $23.5^\circ$, and re-identifying $r$ and $B$ from
+external checkpoints removed it. What then remains between robot and twin is
+near the measurement limit in position, plus two effects that geometry cannot
+give: stalls below the wheel start threshold, and timing.
+
+\newpage
+\section*{Evidence and sources}
+{\raggedright\sloppy
+All paths are in the submitted repository \texttt{Bristol\_odometry}.
+
+\smallskip\textbf{E1 (robot 1).}
+Firmware \texttt{05\_path\_reproduction/Path\_Reproduction/} (original
+controller, run stored in flash) and reader \texttt{read\_runs.py}; logs
+\texttt{05\_path\_reproduction/data/e1\_robot1/} \texttt{path\_t10..t15.csv} (t13:
+stalled trial); measured end poses \texttt{trials\_measured.csv} in the same
+folder.
+
+\smallskip\textbf{E2, E3 (robot 2), folder \texttt{07\_robot2/}.}
+Logs (encoder counts, PWM, odometry, 20\,ms):
+\texttt{logs/path\_robot2kick\_t9..t13\_*.csv} (E2),
+\texttt{logs/path\_robot2cal\_t16..t18\_*.csv} (E3),
+\texttt{logs/path\_robot2\_t3/t4\_*.csv} (stalled, original controller),
+\texttt{logs/failed\_runs/} (t7, log not saved, excluded).
+Checkpoint poses: \texttt{checkpoints/run1..5\_t*\_measured.csv},
+\texttt{checkpoints/cal1..3\_t*\_measured.csv}, all in
+\texttt{robot2\_checkpoints\_measured\_all.csv}; photos of the marks and
+\texttt{checkpoints/video\_frames/} (camera image of every checkpoint).
+Start thresholds: \texttt{deadband\_data/}.
+Firmware \texttt{Path\_Reproduction\_Robot2/} (original),
+\texttt{Path\_Reproduction\_Robot2\_Kick/} (E2),
+\texttt{Path\_Reproduction\_Robot2\_Calibrated/} (E3); logger
+\texttt{log\_wifi\_path.ps1}.
+
+\smallskip\textbf{Implementation elements.}
+Start-kick in \texttt{driveSegment} (\texttt{KICK\_PWM\_*},
+\texttt{STALL\_MS}); checkpoint pause \texttt{CHECKPOINT\_PAUSE\_MS};
+$r$, $B$ constants at the top of each sketch.
+
+\smallskip\textbf{Simulation configuration.}
+Base twin \texttt{05\_path\_reproduction/twin/twin.py} (model
+\texttt{refit\_t6} for E1); robot-2 extension
+\texttt{07\_robot2/analysis/twin\_robot2.py} (stiction, start-kick, pauses,
+$r$, $B$); predictions \texttt{analysis/twin\_predict.py} $\rightarrow$
+\texttt{twin\_runs/*.csv}.
+
+\smallskip\textbf{Analysis and figures.}
+\texttt{08\_three\_experiments/three\_experiments.py} computes Table~2 and
+Figures 3--5 ($\rightarrow$ \texttt{results\_three.json},
+\texttt{figures/}); pose measurement from photos and video
+\texttt{07\_robot2/analysis/measurement/}; re-identification
+\texttt{07\_robot2/analysis/reint.py}; E2/E3 summary values
+\texttt{07\_robot2/analysis/results\_analysis.json}.
+
+\smallskip\textbf{Robot-1 calibration.}
+\texttt{02\_wheel\_radius/} and \texttt{03\_wheel\_separation/}.\par}
+
+\section*{References}
+\small \raggedright
+[1] Pololu, \emph{3pi+ 32U4 Robot User's Guide}, pololu.com/docs/0J83.\\
+{}[2] J.~Borenstein and L.~Feng, ``Measurement and correction of systematic
+odometry errors in mobile robots,'' \emph{IEEE Trans.\ Robotics and Automation},
+12(6):869--880, 1996.\\
+{}[3] M.~Grieves and J.~Vickers, ``Digital twin: Mitigating unpredictable,
+undesirable emergent behavior in complex systems,'' in F.-J.~Kahlen et al.\
+(eds.), \emph{Transdisciplinary Perspectives on Complex Systems}, Springer,
+pp.~85--113, 2017.\\
+{}[4] N.~Jakobi, P.~Husbands and I.~Harvey, ``Noise and the reality gap: The
+use of simulation in evolutionary robotics,'' in \emph{Advances in Artificial
+Life (ECAL 1995)}, LNCS 929, Springer, pp.~704--720, 1995.
+\end{multicols*}
+\end{document}

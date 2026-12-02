@@ -1,0 +1,32 @@
+# logger start 2026-11-26 05:31:42 192.168.4.1:80
+# not connected (connect timeout) at 05:31:47
+# not connected (connect timeout) at 05:31:53
+# not connected (connect timeout) at 05:31:59
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:00
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:01
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:02
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:03
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:04
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:05
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:06
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:07
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:08
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:09
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:10
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:11
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:12
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:13
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:14
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:15
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:16
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:17
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:18
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:19
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:20
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:21
+# not connected (使用“1”个参数调用“EndConnect”时发生异常:“套接字操作尝试一个无法连接的主机。 192.168.4.1:80”) at 05:32:22
+05:32:23 # connected
+05:32:24 # START boot=75c98789 run=1 test=path trial=1 segments=10 r_mm=16.36 B_mm=83.48 min_pwm=25 ff=15 k_dist=0.30 k_sync=0.50 settle_ms=400 checkpoint_ms=3000 replay=1
+05:32:25 # MOTORS_OFF boot=75c98789 run=1 time_ms=10509 reason=timeout segments_done=0 replay=1
+05:32:25 # STOP boot=75c98789 run=1 time_ms=11509 dir=path trial=1 reason=timeout odom_x_mm=0.00 odom_y_mm=0.00 odom_theta_deg=0.00 odom_dtheta_wrapped_deg=0.00 replay=1
+# saved 576 rows -> path_robot2_t1_20261126_053224.csv | final odometry x 0.00 mm, y 0.00 mm
