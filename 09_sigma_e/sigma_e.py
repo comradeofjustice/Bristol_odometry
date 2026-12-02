@@ -215,7 +215,7 @@ ax.legend(loc="upper left", bbox_to_anchor=(0.0, -0.22), ncol=2, columnspacing=1
 save(fig, "fig4_robot2")
 
 # Figure: sigma and e at the checkpoints, distance (top) and heading (bottom)
-fig, axs = plt.subplots(2, 2, figsize=(3.5, 3.3), sharex=True, sharey="row")
+fig, axs = plt.subplots(2, 2, figsize=(3.5, 2.9), sharex=True, sharey="row")
 k = np.arange(1, 11)
 
 
@@ -233,7 +233,8 @@ for col, (r, c, title) in enumerate(((1, C1, "Robot 1 (5 runs)"), (2, C2, "Robot
     bars(top, d.groupby("checkpoint").sig_mm, -0.14, "s-", c, r"$\sigma$ (motor model)")
     bars(top, m.groupby("checkpoint").e_mm, 0.14, "o" + line, CM, "$e$ (odometry)")
     top.set_title(title, loc="left")
-    top.set_ylim(0, 14)
+    top.set_ylim(0, 17)
+    top.set_yticks([0, 5, 10, 15])
     top.legend(loc="upper left", handlelength=1.4, borderpad=0.1)
     bot.axhline(0, color="0.6", lw=0.6)
     bars(bot, d.groupby("checkpoint").sig_th, -0.14, "s-", c, r"$\sigma_\theta$")
