@@ -96,12 +96,12 @@ odometry are logged every 20\,ms.
 the speed $k\,(|u|-u_d)$ above the deadband $u_d$ and at zero below it,
 approaches this speed with a first-order lag $\tau$, and the right wheel
 receives its command with a delay. A stopped wheel of robot~2 also stays
-still below its start threshold. Table~\ref{tab:par} lists everything that
-is entered into the twin for each robot.
+still below its start threshold. Table~\ref{tab:par} lists the wheel
+geometry and motor parameters entered into the twin for each robot.
 
 \begin{minipage}{\linewidth}
 \captionof{table}{Parameters entered into the twin. $r$, $B$ are also used by
-the control code. L/R: left/right wheel; f/b: forward/backward.}
+the control code. L/R: left/right wheel.}
 \label{tab:par}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xcc@{}}
@@ -117,16 +117,14 @@ Gain $k$, L / R (mm/s per PWM) & 4.567 / 3.370 & 3.992 / 3.117 \\
 Deadband $u_d$ (PWM) & 14.1 & 14.9 \\
 Lag $\tau$ (ms) & 5 & 5 \\
 Right-wheel delay (ms) & 20 & 20 \\
-Start threshold, Lf / Lb / Rf / Rb (PWM) & -- & 39 / 33 / 27 / 39 \\
 \bottomrule
 \end{tabularx}
 \end{minipage}
 
 \noindent Robot~1's $r$, $B$ come from its calibration experiments and its
 motor values from fits to its own logs. Robot~2's $r$, $B$ come from
-checkpoint measurements and its start thresholds from a deadband experiment;
-its other motor values are an earlier fit to robot~1, not measured on
-robot~2.
+checkpoint measurements; its motor values are an earlier fit to robot~1, not
+measured on robot~2.
 
 \section{Robot 1: end pose only}\label{sec:r1}
 \textbf{Method.} Robot~1 ran the path six times on battery power from marks at
