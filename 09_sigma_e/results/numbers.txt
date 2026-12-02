@@ -1,0 +1,25 @@
+ROBOT 1: 5 runs
+  sigma, all checkpoints: mean 3.6 mm, max 12.7 mm, mean |heading| 1.6 deg
+  sigma, checkpoint 1: 0.4 mm; checkpoint 9: 5.6 mm; checkpoint 10: 4.2 mm (1.6-9.3), heading -3.4 deg
+  count difference real-twin: mean |dn| left 2.9, right 6.0, max 23
+  sigma, checkpoint 10 mean vector (-0.4, +1.5) mm; between-run SD x 2.2, y 4.8 mm
+  path time: real 27.6 s (26.1-29.6), twin 25.2 s
+  e, measured points: n 5, mean 4.7 mm, max 5.6 mm, heading mean -0.7 deg, mean |heading| 1.5 deg
+  e, checkpoint 10: mean 4.7 mm (1.7-5.6); mean vector (-3.4, -1.4) mm = 3.7 mm; SD x 2.2, y 2.9 mm; heading -0.7 +- 1.9 deg
+  e split per checkpoint: systematic |mean| 3.7 mm, random SD 3.6 mm
+  measured - twin: checkpoint 10 mean 4.2 mm (0.9-6.9), heading -4.1 deg; all measured points mean 4.2 mm, max 6.9 mm
+  measured end pose: mean (-4.0, -0.6) mm, distance from start 4.5 mm, heading -1.6 deg
+  twin end pose: (-0.2, -0.7) mm, heading +2.5 deg
+
+ROBOT 2: 3 runs
+  sigma, all checkpoints: mean 4.3 mm, max 8.7 mm, mean |heading| 0.7 deg
+  sigma, checkpoint 1: 0.8 mm; checkpoint 9: 6.3 mm; checkpoint 10: 5.1 mm (4.6-5.9), heading +0.8 deg
+  count difference real-twin: mean |dn| left 4.2, right 2.8, max 17
+  sigma, checkpoint 10 mean vector (-3.9, -1.0) mm; between-run SD x 0.9, y 3.8 mm
+  path time: real 54.2 s (54.0-54.4), twin 60.0 s
+  e, measured points: n 30, mean 1.7 mm, max 3.0 mm, heading mean -0.4 deg, mean |heading| 0.4 deg
+  e, checkpoint 10: mean 1.1 mm (0.6-1.5); mean vector (-0.9, +0.5) mm = 1.0 mm; SD x 0.3, y 0.5 mm; heading -1.0 +- 0.0 deg
+  e split per checkpoint: systematic |mean| 1.4 mm, random SD 1.1 mm
+  measured - twin: checkpoint 10 mean 5.8 mm (5.4-6.4), heading -0.2 deg; all measured points mean 5.1 mm, max 10.8 mm
+  measured end pose: mean (-3.3, -3.5) mm, distance from start 5.4 mm, heading +1.4 deg
+  twin end pose: (+1.5, -3.0) mm, heading +1.6 deg

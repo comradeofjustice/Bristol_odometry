@@ -228,6 +228,14 @@ void runExperiments() {
   // timing check: robot-2 model with the gains re-fitted on robot-1 run t6
   runBatch(REFIT_T6_MODEL.withGeometry("robot2_refit", ROBOT2_WHEEL_SEPARATION_MM, ROBOT2_WHEEL_RADIUS_MM).withStiction(39, 33, 27, 39),
     robot2CodeR1, d + "e2_robot2_refit_gains.csv");
+  // prediction for robot 1 driven with robot-2 r, B in its control code (original controller, no pauses)
+  runBatch(REFIT_T6_MODEL, new CtrlConfig_c(ROBOT2_WHEEL_RADIUS_MM, ROBOT2_WHEEL_SEPARATION_MM, CHECKPOINT_PAUSE_MS, false),
+    d + "b_robot1_with_robot2_code.csv");
+  // 2x2 design, robot-1 cells with the 3 s checkpoint pauses used on the robot (original controller)
+  runBatch(REFIT_T6_MODEL, new CtrlConfig_c(CTRL_WHEEL_RADIUS_MM, CTRL_WHEEL_SEPARATION_MM, 3000, false),
+    d + "a_robot1_own_code_pauses.csv");
+  runBatch(REFIT_T6_MODEL, new CtrlConfig_c(ROBOT2_WHEEL_RADIUS_MM, ROBOT2_WHEEL_SEPARATION_MM, 3000, false),
+    d + "b_robot1_with_robot2_code_pauses.csv");
   println("twin_runs written. End pose (true): e1 " + nf(a[0], 0, 1) + "," + nf(a[1], 0, 1)
     + "  e2 " + nf(b[0], 0, 1) + "," + nf(b[1], 0, 1) + "  e2 robot-1 model " + nf(c[0], 0, 1) + "," + nf(c[1], 0, 1)
     + "  e3 " + nf(e[0], 0, 1) + "," + nf(e[1], 0, 1));
