@@ -1,4 +1,4 @@
-"""Twin error (sigma) and odometry error (e) of the path-reproduction runs.
+"""Motor-model error (sigma) and odometry error (e) of the path-reproduction runs.
 
 For every run and every checkpoint k (end of segment k):
     sigma_k = g(n_ac) - g(n_tw)   real odometry pose minus twin odometry pose
@@ -221,7 +221,7 @@ for ax, r, c, title in ((axs[0], 1, C1, "Robot 1 (5 runs)"), (axs[1], 2, C2, "Ro
     d = D[D.robot == r]
     gs = d.groupby("checkpoint").sig_mm
     ax.errorbar(k - 0.14, gs.mean(), yerr=[gs.mean() - gs.min(), gs.max() - gs.mean()], fmt="s-",
-                ms=2.5, lw=0.9, color=c, capsize=1.5, elinewidth=0.7, label=r"$\sigma$ (twin)")
+                ms=2.5, lw=0.9, color=c, capsize=1.5, elinewidth=0.7, label=r"$\sigma$ (motor model)")
     ge = d[d.e_mm.notna()].groupby("checkpoint").e_mm
     ax.errorbar(ge.mean().index + 0.14, ge.mean(), yerr=[ge.mean() - ge.min(), ge.max() - ge.mean()],
                 fmt="o-" if r == 2 else "o", ms=3, lw=0.9, color=CM, capsize=1.5, elinewidth=0.7,
